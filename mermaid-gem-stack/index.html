@@ -106,7 +106,31 @@ body {
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
-		</canvas>
+		</canvas><!-- Shimmering Isles wrapper: uniform 4:3 fit for Mermaid Gem Stack (no stretching; game itself unchanged) -->
+<style>
+html,body{background:#cdb9e6 url(fit_backdrop.jpg) center/100% 100% no-repeat !important;height:100%}
+#canvas{position:fixed !important;box-shadow:0 0 28px 6px rgba(60,30,90,.18)}
+#status{background-color:transparent !important}
+</style>
+<script>
+(function(){
+  var ASPECT=4/3, c=document.getElementById('canvas');
+  function fit(){
+    var vv=window.visualViewport, vw=vv?vv.width:window.innerWidth, vh=vv?vv.height:window.innerHeight;
+    var w=Math.min(vw, vh*ASPECT), h=w/ASPECT; w=Math.floor(w); h=Math.floor(h);
+    var left=Math.round((vw-w)/2), top=Math.round((vh-h)/2);
+    c.style.left=left+'px'; c.style.top=top+'px'; c.style.width=w+'px'; c.style.height=h+'px';
+    var dpr=window.devicePixelRatio||1, pw=Math.round(w*dpr), ph=Math.round(h*dpr);
+    if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}
+  }
+  fit();
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',function(){setTimeout(fit,250);});
+  if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);}
+  window.__siFit=fit;
+})();
+</script>
+
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -1076,7 +1100,7 @@ if (typeof window !== 'undefined') {
 }
 </script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6488368,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6488368,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
