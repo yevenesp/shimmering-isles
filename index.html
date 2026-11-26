@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shimmering Isles</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shimmering Isles">
+<meta name="application-name" content="Shimmering Isles">
+<meta name="theme-color" content="#b79ae6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="preload" as="image" href="assets/bg.jpg">
+<style>
+@font-face{font-family:"Cherry Bomb One";src:url(assets/font/CherryBombOne-Regular.latin-subset.ttf) format("truetype");font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{margin:0;min-height:100%;background:#d9c8f2}body{margin:0;min-height:100%}
+body{font-family:"Cherry Bomb One",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:#5b3c8c;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+.sky{position:fixed;inset:0;background:url(assets/bg.jpg) center/cover no-repeat,#d9c8f2;z-index:-2}
+.sky:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(230,215,255,.25),rgba(230,215,255,.05) 40%,rgba(255,240,250,.35))}
+.sparkles{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.sparkles i{position:absolute;width:14px;height:14px;background:radial-gradient(circle,#fff 0 18%,rgba(255,255,255,0) 60%);animation:tw 3.2s ease-in-out infinite;opacity:0}
+.sparkles i:before{content:"";position:absolute;inset:0;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 3px #fff6c9)}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+header{text-align:center;padding:calc(18px + env(safe-area-inset-top)) 16px 6px}
+h1{display:inline-block;margin:0;font-weight:400;font-size:clamp(34px,6.2vw,64px);line-height:1.05;padding:10px 34px 14px;border-radius:999px;color:#fff;
+  background:linear-gradient(180deg,#c29cf0,#9a6ad8 60%,#8a59c9);border:4px solid #f3d27a;
+  box-shadow:0 0 0 3px rgba(255,255,255,.65),0 8px 22px rgba(110,60,170,.35),inset 0 3px 0 rgba(255,255,255,.45);
+  text-shadow:0 3px 0 #7a48b8,0 0 14px rgba(255,236,170,.6);letter-spacing:.5px}
+.sub{margin:10px auto 0;font-size:clamp(15px,2.2vw,22px);color:#fff;text-shadow:0 2px 0 #9a6ad8,0 0 8px rgba(120,70,190,.5)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:30px 26px;max-width:1200px;margin:0 auto;padding:22px calc(22px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+.card{display:block;text-decoration:none;color:inherit;animation:bob 6s ease-in-out infinite;animation-delay:var(--d);transition:transform .15s}
+.card:active{transform:scale(.95)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.frame{position:relative;border-radius:46% 46% 22px 22px / 30% 30% 22px 22px;padding:9px;
+  background:linear-gradient(145deg,#fff3c4,#e8b94f 30%,#fbe7a6 50%,#d9a23e 75%,#fff0bd);
+  box-shadow:0 10px 22px rgba(100,60,160,.35),0 0 0 3px rgba(255,255,255,.6),inset 0 2px 3px rgba(255,255,255,.8)}
+.frame:before{content:"";position:absolute;left:50%;top:-14px;width:46px;height:30px;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 100%,#fff6d3 0 20%,transparent 21%),repeating-conic-gradient(from 270deg at 50% 100%,#f6d582 0 10deg,#d9a23e 10deg 20deg);
+  clip-path:ellipse(50% 100% at 50% 100%);filter:drop-shadow(0 -1px 1px rgba(160,110,40,.5))}
+.frame img{display:block;width:100%;aspect-ratio:1180/820;object-fit:cover;border-radius:44% 44% 15px 15px / 28% 28% 15px 15px;border:3px solid rgba(255,255,255,.85);background:#efe4ff}
+.pill{position:relative;margin:-20px auto 0;width:max-content;max-width:94%;text-align:center;font-size:clamp(17px,2vw,21px);line-height:1.15;color:#fff;
+  padding:8px 18px 10px;border-radius:999px;background:linear-gradient(180deg,#bb93ee,#8e5fd0);border:3px solid #f3d27a;
+  box-shadow:0 5px 12px rgba(100,50,160,.35),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 #6f3fae}
+.note{text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 0 #8a59c9;padding:0 16px calc(24px + env(safe-area-inset-bottom));font-family:-apple-system,system-ui,sans-serif;opacity:.95}
+@media (prefers-reduced-motion:reduce){.card,.sparkles i{animation:none}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<div class="sparkles" id="sp"></div>
+<header>
+  <h1>Shimmering Isles</h1>
+  <div class="sub">Choose your adventure!</div>
+</header>
+<main>
+<a class="card" href="diamond-rush/" style="--d:0.0s"><div class="frame"><img src="assets/thumbs/diamond-rush.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Diamond Rush</div></a>
+<a class="card" href="mermaid-gem-stack/" style="--d:0.6s"><div class="frame"><img src="assets/thumbs/mermaid-gem-stack.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Mermaid Gem Stack</div></a>
+<a class="card" href="whack-an-eel/" style="--d:1.2s"><div class="frame"><img src="assets/thumbs/whack-an-eel.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Whack-an-Eel</div></a>
+<a class="card" href="rainbow-reef-dash/" style="--d:1.8s"><div class="frame"><img src="assets/thumbs/rainbow-reef-dash.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Rainbow Reef Dash</div></a>
+<a class="card" href="galaxy-glider/" style="--d:2.4s"><div class="frame"><img src="assets/thumbs/galaxy-glider.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Galaxy Glider</div></a>
+<a class="card" href="snail-racer/" style="--d:0.0s"><div class="frame"><img src="assets/thumbs/snail-racer.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Snail Racer</div></a>
+<a class="card" href="rainbow-beats/" style="--d:0.6s"><div class="frame"><img src="assets/thumbs/rainbow-beats.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Rainbow Beats</div></a>
+<a class="card" href="art-studio/" style="--d:1.2s"><div class="frame"><img src="assets/thumbs/art-studio.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Mermaid Art Studio</div></a>
+<a class="card" href="slime-studio/" style="--d:1.8s"><div class="frame"><img src="assets/thumbs/slime-studio.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Mermaid Slime Studio</div></a>
+<a class="card" href="cartoon-maker/" style="--d:2.4s"><div class="frame"><img src="assets/thumbs/cartoon-maker.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Mermaid Cartoon Maker</div></a>
+<a class="card" href="island-creator/" style="--d:0.0s"><div class="frame"><img src="assets/thumbs/island-creator.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Maddy&#x27;s Mermaid Island</div></a>
+<a class="card" href="ridge-rider/" style="--d:0.6s"><div class="frame"><img src="assets/thumbs/ridge-rider.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Ridge Rider</div></a>
+</main>
+<div class="note">Tip: in Safari tap Share, then “Add to Home Screen” to play full screen. In a game, tap 🏠 twice to come back here.</div>
+<script>
+(function(){var s=document.getElementById('sp');for(var i=0;i<22;i++){var e=document.createElement('i');
+var x=Math.random()*100,y=Math.random()*100;if(x<18&&y<14){x+=20;} // keep the top-left corner empty
+e.style.left=x+'%';e.style.top=y+'%';e.style.animationDelay=(Math.random()*3.2).toFixed(2)+'s';var k=(0.6+Math.random()*0.9).toFixed(2);e.style.width=e.style.height=(14*k)+'px';s.appendChild(e);}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Maddy's Mermaid Island</title><script src="assets.js"></script>
+<style>
+@font-face{font-family:Mer;src:url(MaddysMermaidStorybook-Regular.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:radial-gradient(circle at 30% 0%,#f3e6ff,#d9c6f2 60%,#bfe9ef);font-family:Mer,'Comic Sans MS',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;touch-action:none}
+#top{display:flex;gap:8px;padding:6px;flex-wrap:wrap;align-items:center;justify-content:center}
+button{font-family:inherit;font-size:22px;border:3px solid #fff8;border-radius:26px;padding:10px 16px;min-width:60px;min-height:56px;background:radial-gradient(circle at 35% 30%,#fff,#f6eefc 45%,#e2d2f3);box-shadow:0 5px 0 #b896d8,0 8px 14px #6a4a9044,inset 0 -4px 8px #c9b0e588;cursor:pointer;color:#6b3f99}
+button:active{transform:translateY(3px) scale(.96,1.04);box-shadow:0 2px 0 #b896d8}
+button.on{background:#ffe066}
+#wrap{flex:1;display:flex;min-height:0;width:100vw;overflow:hidden}
+#stage{flex:1;position:relative;overflow:hidden;height:100%;display:flex;align-items:center;justify-content:center;min-width:0}
+canvas#c{border:10px solid #f7eefc;outline:4px dotted #fff;outline-offset:-6px;max-width:calc(100% - 12px);max-height:calc(100% - 12px);border-radius:24px;box-shadow:0 6px 20px #0003;background:#7fd8ff}
+#tray{width:200px;flex:none;display:flex;flex-direction:column;background:linear-gradient(#f7eefcdd,#e4f6f8dd);border-radius:26px 0 0 26px;border:3px solid #fff;box-shadow:-4px 0 14px #6a4a9033}
+#tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px;justify-content:center}
+#tabs button{font-size:26px;min-width:42px;min-height:48px;padding:4px 8px}
+#items{flex:1;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow-x:hidden;gap:6px;padding:6px;touch-action:pan-y}
+#items .it{background:radial-gradient(circle at 40% 30%,#fff,#efe4f8);border-radius:16px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #9be3f5}
+#items .it img,#items .it canvas{width:80%;height:80%;object-fit:contain;pointer-events:none}
+#sel{position:absolute;display:none;gap:6px;background:#fffc;padding:6px;border-radius:20px}
+#sel button{min-height:48px;font-size:24px;padding:4px 10px}
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:9}
+.box{background:#fff;border-radius:30px;padding:20px;max-width:95vw;max-height:95vh;overflow:auto;text-align:center;color:#7a3fa0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0;align-items:center}
+.sw{width:54px;height:54px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #ccc;cursor:pointer}
+.sw.on{box-shadow:0 0 0 5px #ff6fb5}
+input#nm{font-family:inherit;font-size:28px;border-radius:18px;border:3px solid #f59ac8;padding:6px 12px;width:240px;text-align:center}
+h1{margin:4px;font-size:34px}
+#title{font-size:30px;color:#fff;text-shadow:0 2px 0 #9b6cc7,0 4px 8px #6a4a9088;padding:0 10px;letter-spacing:1px}
+.slot{width:180px;height:112px;border-radius:16px;background:#e8f8ff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:40px}
+.slot img{width:100%}
+</style>
+<!-- Shimmering Isles: iPad Home Screen meta + back-to-menu button (added for the games site) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maddy&#x27;s Mermaid Island">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>#si-home{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483647;height:40px;min-width:40px;padding:0 10px;border-radius:20px;border:2px solid #f3d27a;background:rgba(155,110,210,.55);color:#fff;font:700 15px/36px -apple-system,system-ui,sans-serif;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(80,40,120,.35);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;opacity:.7;cursor:pointer;box-sizing:border-box;white-space:nowrap}#si-home.armed{opacity:1;background:rgba(155,90,215,.95)}#si-home span{display:none}#si-home.armed span{display:inline}</style>
+<script>(function(){function add(){if(document.getElementById('si-home'))return;var b=document.createElement('div');b.id='si-home';b.setAttribute('role','button');b.setAttribute('aria-label','Back to Shimmering Isles');b.innerHTML='&#127968;<span>Menu?</span>';var t=0;function stop(e){e.stopPropagation();}['touchstart','touchend','mousedown','mouseup','pointerdown','pointerup','pointermove','touchmove'].forEach(function(n){b.addEventListener(n,stop,{passive:true});});b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(b.classList.contains('armed')){location.href='../';return;}b.classList.add('armed');clearTimeout(t);t=setTimeout(function(){b.classList.remove('armed');},3000);});document.body.appendChild(b);}if(document.body)add();else document.addEventListener('DOMContentLoaded',add);})();</script>
+</head><body>
+<div id="top"><div id="title">🐚 Maddy's Mermaid Island 🫧</div>
+<button id="bMer">🧜‍♀️ Me</button>
+<button data-t="day" class="tod on">☀️</button><button data-t="sunset" class="tod">🌅</button><button data-t="night" class="tod">🌙</button>
+<button id="bSave">💾 Save</button><button id="bLoad">📂 Open</button><button id="bPic">📷 Picture</button><button id="bNew">✨ New</button><button id="bMute">🔊</button>
+</div>
+<div id="wrap"><div id="stage"><canvas id="c" width="1280" height="720"></canvas>
+<div id="sel"><button id="sSm">➖</button><button id="sBg">➕</button><button id="sFl">↔️</button><button id="sDel">🗑️</button></div></div>
+<div id="tray"><div id="tabs"></div><div id="items"></div></div></div>
+
+<div class="modal" id="mMer"><div class="box"><h1>My Mermaid</h1>
+<canvas id="pv" width="260" height="300"></canvas>
+<div class="row"><button id="stM">🧜‍♀️ Maddy</button><button id="stC">🎨 My Own</button></div><div id="custom"><div class="row">Tail <span id="tailC"></span></div>
+<div class="row">Hair <span id="hairC"></span></div>
+<div class="row">Skin <span id="skinC"></span></div>
+<div class="row" id="accR"></div>
+</div><div class="row"><input id="nm" maxlength="12" placeholder="Name"></div>
+<div class="row"><button id="mOk">👍 Done</button></div></div></div>
+
+<div class="modal" id="mSlots"><div class="box"><h1 id="slT">Save</h1><div class="row" id="slots"></div><button id="slX">❌</button></div></div>
+
+<script>
+const A=window.ASSETS||{},IMG={};
+for(const k in A){if(k[0]=='_')continue;const i=new Image();i.src=A[k];IMG[k]=i}
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),W=1280,H=720;
+// ---------- sound ----------
+let AC=null,muted=false;
+function tone(f,d=.15,type='sine',v=.15,when=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={pop(){tone(520,.12);tone(780,.12,'sine',.1,.06)},bubble(){tone(300+Math.random()*300,.2,'sine',.12)},
+ chime(){[659,784,988,1319].forEach((f,i)=>tone(f,.3,'triangle',.1,i*.08))},boop(){tone(220,.15,'triangle',.15)},
+ swish(){tone(400,.25,'sine',.08);tone(600,.25,'sine',.06,.05)}};
+// ---------- vector items ----------
+function vec(name,c,clay){c.save();c.lineWidth=clay?0:5;c.strokeStyle=clay?'transparent':'#5a3a70';c.lineJoin='round';
+ const P=(f)=>{c.beginPath();f();c.fill();c.stroke()};
+ if(name=='palm'){c.fillStyle='#c98b4f';P(()=>{c.moveTo(-8,60);c.quadraticCurveTo(0,0,10,-40);c.lineTo(22,-40);c.quadraticCurveTo(12,0,10,60);c.closePath()});
+  c.fillStyle='#4cd07d';for(let a=0;a<5;a++){c.save();c.translate(16,-42);c.rotate(-2.6+a*.55);P(()=>{c.ellipse(32,0,36,12,0,0,7)});c.restore()}
+  c.fillStyle='#8a5a2b';[[6,-34],[24,-32]].forEach(p=>P(()=>c.arc(p[0],p[1],7,0,7)))}
+ else if(name=='island'){c.fillStyle='#ffe29a';P(()=>{c.ellipse(0,20,70,32,0,Math.PI,0);c.closePath()});c.fillStyle='#7be07f';P(()=>{c.ellipse(0,-2,40,14,0,0,7)})}
+ else if(name=='rock'){c.fillStyle='#b8b4d8';P(()=>{c.moveTo(-50,40);c.lineTo(-38,-10);c.lineTo(-5,-38);c.lineTo(30,-20);c.lineTo(52,40);c.closePath()});c.fillStyle='#fff8';c.beginPath();c.ellipse(-10,-15,12,6,-.5,0,7);c.fill()}
+ else if(name=='house'){c.fillStyle='#ffb3d9';P(()=>c.rect(-40,-10,80,60));c.fillStyle='#ff7eb6';P(()=>{c.moveTo(-50,-10);c.lineTo(0,-55);c.lineTo(50,-10);c.closePath()});c.fillStyle='#ffe066';P(()=>c.rect(-10,15,20,35));c.fillStyle='#9be3f5';P(()=>c.arc(25,10,9,0,7))}
+ else if(name=='hut'){c.fillStyle='#f0c27b';P(()=>c.rect(-35,-5,70,50));c.fillStyle='#d9a441';P(()=>{c.moveTo(-50,0);c.lineTo(0,-50);c.lineTo(50,0);c.closePath()});c.fillStyle='#8a5a2b';P(()=>{c.ellipse(0,45,12,25,0,Math.PI,0)})}
+ else if(name=='lighthouse'){c.fillStyle='#fff';P(()=>{c.moveTo(-25,55);c.lineTo(-15,-35);c.lineTo(15,-35);c.lineTo(25,55);c.closePath()});c.fillStyle='#ff6fa0';c.fillRect(-20,-5,40,14);c.fillRect(-23,25,46,14);c.fillStyle='#ffe066';P(()=>c.rect(-14,-55,28,20));c.fillStyle='#ff6fa0';P(()=>{c.moveTo(-18,-55);c.lineTo(0,-70);c.lineTo(18,-55);c.closePath()})}
+ else if(name=='flower'){c.fillStyle='#ff8ec7';for(let a=0;a<6;a++)P(()=>c.arc(Math.cos(a)*20,Math.sin(a)*20,14,0,7));c.fillStyle='#ffe066';P(()=>c.arc(0,0,13,0,7))}
+ else if(name=='bubbles'){c.fillStyle='#ffffff66';[[0,0,20],[25,-30,12],[-15,-45,9],[10,-65,6]].forEach(b=>P(()=>c.arc(b[0],b[1],b[2],0,7)))}
+ else if(name=='heart'){c.fillStyle='#ff5c9d';P(()=>{c.moveTo(0,30);c.bezierCurveTo(-60,-10,-25,-50,0,-20);c.bezierCurveTo(25,-50,60,-10,0,30)})}
+ c.restore()}
+// ---------- clay rendering ----------
+const NZ=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),d=g.createImageData(256,256);
+ for(let i=0;i<d.data.length;i+=4){const v=128+(Math.random()-.5)*70;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);
+ g.globalAlpha=.25;g.strokeStyle='#000';for(let i=0;i<40;i++){g.beginPath();const x=Math.random()*256,y=Math.random()*256,r=6+Math.random()*10;for(let k=0;k<4;k++){g.moveTo(x+r+k*3,y);g.arc(x,y,r+k*3,0,4.5)}g.stroke()}return c})();
+function clayify(src){const w=src.width,h=src.height,o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');
+ g.filter='blur(1.2px)';g.drawImage(src,0,0);g.filter='none';
+ const m=document.createElement('canvas');m.width=w;m.height=h;const mg=m.getContext('2d');
+ // shadow rim (bottom-right)
+ mg.fillStyle='#2a1640';mg.fillRect(0,0,w,h);mg.globalCompositeOperation='destination-out';mg.filter='blur(7px)';mg.drawImage(src,-7,-7);mg.filter='none';
+ g.globalCompositeOperation='source-atop';g.globalAlpha=.55;g.drawImage(m,0,0);
+ // highlight (top-left)
+ mg.globalCompositeOperation='source-over';mg.clearRect(0,0,w,h);mg.fillStyle='#fff';mg.fillRect(0,0,w,h);mg.globalCompositeOperation='destination-out';mg.filter='blur(6px)';mg.drawImage(src,6,6);mg.filter='none';
+ g.globalAlpha=.6;g.drawImage(m,0,0);
+ // fingerprint texture
+ g.globalCompositeOperation='overlay';g.globalAlpha=.55;for(let y=0;y<h;y+=256)for(let x=0;x<w;x+=256)g.drawImage(NZ,x,y);
+ g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.filter='blur(1px)';g.drawImage(src,0,0);g.filter='none';g.globalCompositeOperation='source-over';return o}
+const VCACHE={};
+function vecClay(name){if(VCACHE[name])return VCACHE[name];const c=document.createElement('canvas');c.width=c.height=240;const g=c.getContext('2d');g.translate(120,130);g.scale(1.5,1.5);vec(name,g,true);return VCACHE[name]=clayify(c)}
+let merCache=null,merKey='';
+function merClay(){const k=JSON.stringify(me);if(k!=merKey){merKey=k;const c=document.createElement('canvas');c.width=300;c.height=380;const g=c.getContext('2d');g.translate(150,180);drawMer(g,{...me,name:''},0,true);merCache=clayify(c)}return merCache}
+const VEC=['island','rock','hut','flower','bubbles','heart'];
+const CATS={'🏰':['palace','crystal_falls','secret_grotto','house','lighthouse','palm','v:hut','v:island','v:rock','sea_castle','sailboat'],
+ '💜':['maddy','puppy','benni','magic_egg','mermaid','mermaid_princess_pink','mermaid_princess_pearl','starfish_princess'],
+ '🌸':['coral','shell_pearl','starfish','v:flower','v:heart','v:bubbles','lotus_flower'],
+ '🐠':['dolphin','clownfish','octopus','seahorse','turtle','whale','dolphin','jellyfish','narwhal','axolotl','sea_snail','seal','baby_shark','manta_ray','whale_shark','rainbow_jellyfish','enchanted_seahorse','leaping_dolphin','bubble_dolphin','holo_turtle','hammerhead_shark','sea_dragon'],
+ '🐚':['treasure_chest','scallop_shell','conch_shell','magic_pearl_shell','branching_coral','brain_coral','fan_coral','tube_coral','sea_anemone','lotus_flower','treasure_chest','sea_castle','sailboat'],
+ '🦄':['fairy','unicorn','sea_unicorn','pegasus','phoenix','butterfly'],
+ '✨':['crown','bow','crystal_gem','magic_wand','crystal_ball','heart_locket','magic_lamp','magic_potion','cupcake','rainbow','rainbow_cloud','cloud','star','shooting_star','moon','moon_and_stars']};
+const SWIM=new Set(['puppy','benni','maddy','magic_egg','clownfish','octopus','seahorse','turtle','whale','dolphin','jellyfish','narwhal','axolotl','seal','baby_shark','manta_ray','whale_shark','rainbow_jellyfish','enchanted_seahorse','leaping_dolphin','bubble_dolphin','holo_turtle','hammerhead_shark','sea_dragon','mermaid','mermaid_princess_pink','mermaid_princess_pearl','fairy','butterfly','pegasus','phoenix','v:bubbles','cloud','rainbow_cloud']);
+// ---------- mermaid ----------
+const TAILS=['#ff7eb6','#7a5cff','#2ec4b6','#ffb347','#5fd35f','#4aa8ff','#ff5c5c','#c77dff'];
+const HAIRS=['#ff4f9a','#ffd23f','#8a4b2b','#ff7f2a','#9b5de5','#00bbf9','#222','#f7f7f7'];
+const SKINS=['#ffe0c7','#f5c49c','#d9a066','#a8693e','#6b4226'];
+const ACCS=['none','crown','bow','flower','star','pearls'];
+let me={style:'maddy',tail:TAILS[0],hair:HAIRS[2],skin:SKINS[1],acc:'bow',name:'Maddy'};
+function drawMer(c,m,t=0,clay){c.save();c.lineWidth=clay?1:4;c.strokeStyle=clay?'#5a3a7044':'#5a3a70';c.lineJoin='round';const sw=Math.sin(t*2)*8;
+ // hair back
+ c.fillStyle=m.hair;c.beginPath();c.ellipse(0,-50,42,55,0,0,7);c.fill();c.stroke();
+ // tail
+ c.fillStyle=m.tail;c.beginPath();c.moveTo(-28,10);c.quadraticCurveTo(-35,70,sw-5,110);c.lineTo(sw+5,110);c.quadraticCurveTo(35,70,28,10);c.closePath();c.fill();c.stroke();
+ c.beginPath();c.moveTo(sw,108);c.quadraticCurveTo(sw-50,120,sw-45,140);c.quadraticCurveTo(sw-10,128,sw,118);c.quadraticCurveTo(sw+10,128,sw+45,140);c.quadraticCurveTo(sw+50,120,sw,108);c.fill();c.stroke();
+ c.fillStyle='#fff5';for(let i=0;i<4;i++)for(let j=-1;j<=1;j++){c.beginPath();c.arc(j*12+sw*i/8,30+i*18,5,0,Math.PI);c.fill()}
+ // body
+ c.fillStyle=m.skin;c.beginPath();c.ellipse(0,-5,26,24,0,0,7);c.fill();c.stroke();
+ c.fillStyle='#b5f0ff';[-11,11].forEach(x=>{c.beginPath();c.arc(x,-10,10,0,7);c.fill();c.stroke()});
+ // arms
+ c.strokeStyle=m.skin;c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(-24,-10);c.lineTo(-42,10+sw/2);c.moveTo(24,-10);c.lineTo(42,10-sw/2);c.stroke();c.strokeStyle='#5a3a70';c.lineWidth=4;
+ // head
+ c.fillStyle=m.skin;c.beginPath();c.arc(0,-58,30,0,7);c.fill();c.stroke();
+ c.fillStyle=m.hair;c.beginPath();c.arc(0,-62,31,Math.PI,0);c.quadraticCurveTo(10,-75,-31,-62);c.fill();c.stroke();
+ c.fillStyle='#3a2350';[-11,11].forEach(x=>{c.beginPath();c.ellipse(x,-55,4.5,6,0,0,7);c.fill()});c.fillStyle='#fff';[-10,12].forEach(x=>{c.beginPath();c.arc(x,-57,1.8,0,7);c.fill()});
+ c.fillStyle='#ff9ec4aa';[-20,20].forEach(x=>{c.beginPath();c.arc(x,-46,6,0,7);c.fill()});
+ c.beginPath();c.arc(0,-46,8,.3,Math.PI-.3);c.stroke();
+ const a=m.acc;
+ if(a=='crown'){c.fillStyle='#ffd23f';c.beginPath();c.moveTo(-20,-84);c.lineTo(-20,-104);c.lineTo(-10,-92);c.lineTo(0,-108);c.lineTo(10,-92);c.lineTo(20,-104);c.lineTo(20,-84);c.closePath();c.fill();c.stroke()}
+ if(a=='bow'){c.fillStyle='#ff5c9d';c.beginPath();c.moveTo(18,-85);c.lineTo(0,-100);c.lineTo(0,-72);c.closePath();c.moveTo(18,-85);c.lineTo(36,-100);c.lineTo(36,-72);c.closePath();c.fill();c.stroke()}
+ if(a=='flower'){c.save();c.translate(-24,-82);vec('flower',c);c.restore()}
+ if(a=='star'){c.fillStyle='#ffe066';c.beginPath();for(let i=0;i<10;i++){const r=i%2?7:16,an=i*Math.PI/5-Math.PI/2;c.lineTo(22+Math.cos(an)*r,-86+Math.sin(an)*r)}c.closePath();c.fill();c.stroke()}
+ if(a=='pearls'){c.fillStyle='#fff';for(let i=-3;i<=3;i++){c.beginPath();c.arc(i*6,-28+Math.abs(i)*-1.5,4,0,7);c.fill();c.stroke()}}
+ if(m.name){c.font='bold 28px Mer,sans-serif';c.textAlign='center';c.lineWidth=6;c.strokeStyle='#fff';c.strokeText(m.name,0,170);c.fillStyle='#7a3fa0';c.fillText(m.name,0,170)}
+ c.restore()}
+// ---------- scene ----------
+let tod='day',items=[],sel=null,meObj={x:640,y:470,s:1,f:1,k:'me'};
+const SKY={day:['#7fd8ff','#c9f3ff','#2bb6e6','#0a7fc4'],sunset:['#ff9a8b','#ffd194','#ff8fb1','#7a4fbf'],night:['#1b1f5e','#4b3d8f','#2a3f8f','#101a4a']};
+let stars=[...Array(60)].map(()=>[Math.random()*W,Math.random()*300,Math.random()*2+1]);
+let FR=0;
+function rnd(i){const x=Math.sin(i*127.1+FR*311.7)*43758.5;return x-Math.floor(x)}
+function drawItem(o,t,i){cx.save();let y=o.y,x=o.x,r=0;const sw=SWIM.has(o.k);
+ if(sw){y+=Math.sin(t*1.5+o.ph)*8;r=Math.sin(t+o.ph)*.06}
+ // boil: tiny per-frame jitter
+ x+=(rnd(i)-.5)*2.4;y+=(rnd(i+9)-.5)*2.4;r+=(rnd(i+3)-.5)*.018;
+ let sx=1,sy=1;if(o.born){const e=(performance.now()-o.born)/1000;if(e>=0&&e<.9){const k=Math.exp(-e*5)*Math.cos(e*22)*.32;sx=1+k;sy=1-k}else o.born=0}
+ cx.translate(x,y);cx.rotate(r);cx.scale(o.s*o.f*sx,o.s*sy);
+ cx.shadowColor='rgba(40,20,60,.38)';cx.shadowBlur=18;cx.shadowOffsetX=6*o.f;cx.shadowOffsetY=10;
+ let img=null,sc=.5;
+ if(o.k=='me'){if(me.style=='maddy'){img=IMG.maddy;sc=.75}else{img=merClay();sc=.75}}
+ else if(o.k.startsWith('v:')){img=vecClay(o.k.slice(2));sc=.6}else{img=IMG[o.k];sc=A[o.k]&&o.k in BIG?.55:.55}
+ if(img&&img.width){const w=img.width*sc,h=img.height*sc;cx.drawImage(img,-w/2,-h/2,w,h)}
+ cx.restore();
+ if(o.k=='me'&&me.name){cx.save();cx.font='bold 30px Mer,sans-serif';cx.textAlign='center';cx.lineWidth=7;cx.strokeStyle='#fff';cx.strokeText(me.name,o.x,o.y+150*o.s);cx.fillStyle='#7a3fa0';cx.fillText(me.name,o.x,o.y+150*o.s);cx.restore()}}
+const BIG={palace:1,crystal_falls:1,secret_grotto:1};
+const BG={};['day','sunset','night'].forEach(k=>{const i=new Image();i.src=A['bg_'+k]||'';BG[k]=i});
+function draw(t){const bg=BG[tod];const j=(rnd(77)-.5)*2;
+ if(bg&&bg.width)cx.drawImage(bg,-6+j,-6+j*.5,W+12,H+12);else{cx.fillStyle='#bfe9ef';cx.fillRect(0,0,W,H)}
+ // light clay-wave ripple overlay stepping on twos
+ cx.save();cx.globalAlpha=tod=='night'?.12:.18;cx.strokeStyle='#fff';cx.lineWidth=5;cx.lineCap='round';
+ for(let i=0;i<5;i++){const yy=420+i*55;cx.beginPath();for(let x=-20;x<=W+20;x+=40)cx.lineTo(x,yy+Math.sin(x/70+t*1.2+i)*6+(rnd(i+40)-.5)*2);cx.stroke()}cx.restore();
+ const all=[...items,meObj].sort((a,b)=>a.z-b.z);all.forEach((o,i)=>drawItem(o,t,i+1));
+ if(sel){cx.save();cx.setLineDash([14,10]);cx.lineDashOffset=-t*30;cx.strokeStyle='#fff';cx.shadowColor='#b07ad8';cx.shadowBlur=8;cx.lineWidth=5;const r=sel.k=='me'?150*sel.s:95*sel.s;cx.beginPath();cx.arc(sel.x,sel.y,r,0,7);cx.stroke();cx.restore()}
+ if(tod!='day'){cx.save();cx.globalCompositeOperation='multiply';cx.fillStyle=tod=='night'?'rgba(70,60,150,.45)':'rgba(255,170,140,.25)';cx.fillRect(0,0,W,H);cx.restore()}
+ // soft studio vignette
+ const v=cx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(40,20,60,.35)');cx.fillStyle=v;cx.fillRect(0,0,W,H)}
+meObj.z=0;meObj.ph=0;let zc=1;
+let lastF=-1;function loop(ts){const f=Math.floor(ts/83);if(f!=lastF||drag){lastF=f;FR=f%997;draw(f*83/1000)}placeSel();requestAnimationFrame(loop)}
+// ---------- input ----------
+function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function hit(p){const all=[...items,meObj].sort((a,b)=>b.z-a.z);return all.find(o=>{const r=(o.k=='me'?80:85)*o.s;return Math.abs(p.x-o.x)<r&&Math.abs(p.y-o.y)<(o.k=='me'?r*1.7:r)})}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{const p=pt(e),o=hit(p);sel=o||null;if(o){o.z=++zc;drag={o,dx:p.x-o.x,dy:p.y-o.y};sfx.bubble();cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);drag.o.x=Math.max(0,Math.min(W,p.x-drag.dx));drag.o.y=Math.max(0,Math.min(H,p.y-drag.dy))});
+cv.addEventListener('pointerup',()=>{if(drag){drag=null;autosave()}});
+// tray drag-in
+let ghost=null;
+function startTray(k,e){e.preventDefault();ghost={k};const g=document.createElement('div');g.style.cssText='position:fixed;width:90px;height:90px;pointer-events:none;z-index:8;transform:translate(-50%,-50%)';g.appendChild(thumb(k));g.firstChild.style.width='100%';g.firstChild.style.height='100%';document.body.appendChild(g);ghost.el=g;moveG(e);sfx.pop()}
+function moveG(e){if(ghost){ghost.el.style.left=e.clientX+'px';ghost.el.style.top=e.clientY+'px';ghost.moved=true}}
+addEventListener('pointermove',moveG);
+addEventListener('pointerup',e=>{if(!ghost)return;const r=cv.getBoundingClientRect();let p;
+ if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)p=pt(e);
+ if(p&&ghost.moved&&Math.abs(e.clientX-ghost.sx)+Math.abs(e.clientY-ghost.sy)>15)add(ghost.k,p.x,p.y);
+ else if(!p&&ghost.tap)add(ghost.k,300+Math.random()*680,250+Math.random()*400);
+ ghost.el.remove();ghost=null});
+function add(k,x,y){const o={k,x,y,s:1,f:1,z:++zc,ph:Math.random()*6,born:performance.now()};items.push(o);sel=o;sfx.chime();autosave()}
+function thumb(k){if(k.startsWith('v:'))return vecClay(k.slice(2));const i=document.createElement('img');i.src=A[k]||'';return i}
+const tabs=document.getElementById('tabs'),list=document.getElementById('items');
+function showCat(n){[...tabs.children].forEach(b=>b.classList.toggle('on',b.textContent==n));list.innerHTML='';
+ CATS[n].forEach(k=>{if(!k.startsWith('v:')&&!A[k])return;const d=document.createElement('div');d.className='it';d.appendChild(thumb(k));
+  d.addEventListener('pointerdown',e=>{startTray(k,e);ghost.sx=e.clientX;ghost.sy=e.clientY;ghost.moved=false;ghost.tap=true});list.appendChild(d)})}
+Object.keys(CATS).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{showCat(n);sfx.boop()};tabs.appendChild(b)});showCat('🏰');
+// selection toolbar
+const selB=document.getElementById('sel');
+function placeSel(){if(!sel||drag){selB.style.display='none';return}const r=cv.getBoundingClientRect(),st=document.getElementById('stage').getBoundingClientRect();
+ selB.style.display='flex';selB.style.left=Math.max(0,(r.left-st.left)+sel.x*r.width/W-110)+'px';selB.style.top=Math.max(0,(r.top-st.top)+(sel.y+(sel.k=='me'?160:95)*sel.s)*r.height/H)+'px'}
+const B=id=>document.getElementById(id);
+B('sSm').onclick=()=>{sel.s=Math.max(.4,sel.s-.2);sfx.boop();autosave()};B('sBg').onclick=()=>{sel.s=Math.min(3,sel.s+.2);sfx.pop();autosave()};
+B('sFl').onclick=()=>{sel.f*=-1;sfx.swish();autosave()};B('sDel').onclick=()=>{if(sel.k=='me')return;items=items.filter(o=>o!=sel);sel=null;sfx.swish();autosave()};
+document.querySelectorAll('.tod').forEach(b=>b.onclick=()=>{tod=b.dataset.t;document.querySelectorAll('.tod').forEach(x=>x.classList.toggle('on',x==b));sfx.chime();autosave()});
+B('bMute').onclick=()=>{muted=!muted;B('bMute').textContent=muted?'🔇':'🔊'};
+B('bNew').onclick=()=>{if(items.length&&!confirm('New island?'))return;items=[];sel=null;sfx.swish();autosave()};
+B('bPic').onclick=()=>{const s=sel;sel=null;draw(performance.now()/1000);const a=document.createElement('a');a.download=(me.name||'my')+'-mermaid-island.png';a.href=cv.toDataURL('image/png');a.click();sel=s;sfx.chime()};
+// mermaid modal
+const pv=B('pv'),pg=pv.getContext('2d');
+function sws(id,arr,key){const el=B(id);el.innerHTML='';arr.forEach(c=>{const d=document.createElement('span');d.className='sw'+(me[key]==c?' on':'');d.style.background=c;d.onclick=()=>{me[key]=c;sfx.bubble();buildMer()};el.appendChild(d)})}
+const ACCI={none:'🚫',crown:'👑',bow:'🎀',flower:'🌸',star:'⭐',pearls:'📿'};
+function buildMer(){B('custom').style.display=me.style=='maddy'?'none':'block';B('stM').className=me.style=='maddy'?'on':'';B('stC').className=me.style=='custom'?'on':'';sws('tailC',TAILS,'tail');sws('hairC',HAIRS,'hair');sws('skinC',SKINS,'skin');const r=B('accR');r.innerHTML='';ACCS.forEach(a=>{const b=document.createElement('button');b.textContent=ACCI[a];if(me.acc==a)b.className='on';b.onclick=()=>{me.acc=a;sfx.pop();buildMer()};r.appendChild(b)})}
+function pvLoop(ts){if(B('mMer').style.display=='flex'){pg.clearRect(0,0,260,300);const im=me.style=='maddy'?IMG.maddy:merClay();const sc=Math.min(250/im.width,290/im.height);pg.save();pg.shadowColor='#0005';pg.shadowBlur=12;pg.shadowOffsetY=6;pg.drawImage(im,130-im.width*sc/2,150-im.height*sc/2+(Math.floor(ts/83)%2),im.width*sc,im.height*sc);pg.restore();requestAnimationFrame(pvLoop)}}
+B('bMer').onclick=()=>{buildMer();B('nm').value=me.name;B('mMer').style.display='flex';requestAnimationFrame(pvLoop);sfx.chime()};
+B('stM').onclick=()=>{me.style='maddy';sfx.pop();buildMer()};B('stC').onclick=()=>{me.style='custom';sfx.pop();buildMer()};
+B('nm').oninput=e=>me.name=e.target.value;
+B('mOk').onclick=()=>{B('mMer').style.display='none';sfx.chime();autosave()};
+// save/load
+const KEY='maddyClayIsland_';
+function state(){return{tod,items,me,meObj}}
+function apply(s){tod=s.tod||'day';items=(s.items||[]).map(o=>({...o,born:0}));me=Object.assign(me,s.me||{});Object.assign(meObj,s.meObj||{});zc=Math.max(1,...items.map(o=>o.z||0),meObj.z||0);document.querySelectorAll('.tod').forEach(x=>x.classList.toggle('on',x.dataset.t==tod))}
+function autosave(){try{localStorage.setItem(KEY+'auto',JSON.stringify(state()))}catch(e){}}
+let slMode='save';
+function slots(mode){slMode=mode;B('slT').textContent=mode=='save'?'💾 Save':'📂 Open';const r=B('slots');r.innerHTML='';
+ for(let i=1;i<=4;i++){let d=null;try{d=JSON.parse(localStorage.getItem(KEY+i))}catch(e){}const s=document.createElement('div');s.className='slot';s.innerHTML=d&&d.pic?'<img src="'+d.pic+'">':(mode=='save'?'➕':'🫧');
+  s.onclick=()=>{if(mode=='save'){const st=sel;sel=null;draw(performance.now()/1000);sel=st;const t=document.createElement('canvas');t.width=360;t.height=203;t.getContext('2d').drawImage(cv,0,0,360,203);
+    let pic;try{pic=t.toDataURL('image/jpeg',.7)}catch(e){}try{localStorage.setItem(KEY+i,JSON.stringify({...state(),pic}))}catch(e){alert('Oops')}sfx.chime()}
+   else if(d){apply(d);sel=null;sfx.chime()}else return;B('mSlots').style.display='none'};r.appendChild(s)}
+ B('mSlots').style.display='flex'}
+B('bSave').onclick=()=>slots('save');B('bLoad').onclick=()=>slots('load');B('slX').onclick=()=>B('mSlots').style.display='none';
+try{const s=JSON.parse(localStorage.getItem(KEY+'auto'));if(s)apply(s)}catch(e){}
+if(!items.length){const m0=muted;muted=true;add('palace',640,230);add('palm',420,250);add('crystal_falls',900,280);add('puppy',330,610);add('benni',1000,560);add('dolphin',200,430);add('shell_pearl',820,640);add('magic_egg',470,640);items.forEach(o=>o.born=0);sel=null;muted=m0}
+document.fonts&&document.fonts.load('28px Mer');
+requestAnimationFrame(loop);
+</script></body></html>
