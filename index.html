@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Shimmering Isles</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,61 +17,153 @@
 <style>
 @font-face{font-family:"Cherry Bomb One";src:url(assets/font/CherryBombOne-Regular.latin-subset.ttf) format("truetype");font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{margin:0;min-height:100%;background:#d9c8f2}body{margin:0;min-height:100%}
-body{font-family:"Cherry Bomb One",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:#5b3c8c;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+html{margin:0;height:100%;background:#d9c8f2}
+body{margin:0;height:100%;overflow:hidden;font-family:"Cherry Bomb One",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:#5b3c8c;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .sky{position:fixed;inset:0;background:url(assets/bg.jpg) center/cover no-repeat,#d9c8f2;z-index:-2}
 .sky:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(230,215,255,.25),rgba(230,215,255,.05) 40%,rgba(255,240,250,.35))}
 .sparkles{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .sparkles i{position:absolute;width:14px;height:14px;background:radial-gradient(circle,#fff 0 18%,rgba(255,255,255,0) 60%);animation:tw 3.2s ease-in-out infinite;opacity:0}
 .sparkles i:before{content:"";position:absolute;inset:0;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 3px #fff6c9)}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
-header{text-align:center;padding:calc(18px + env(safe-area-inset-top)) 16px 6px}
-h1{display:inline-block;margin:0;font-weight:400;font-size:clamp(34px,6.2vw,64px);line-height:1.05;padding:10px 34px 14px;border-radius:999px;color:#fff;
+.app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{flex:none;text-align:center;padding:14px 16px 0}
+h1{display:inline-block;margin:0;font-weight:400;font-size:clamp(28px,5vw,54px);line-height:1.05;padding:8px 30px 12px;border-radius:999px;color:#fff;
   background:linear-gradient(180deg,#c29cf0,#9a6ad8 60%,#8a59c9);border:4px solid #f3d27a;
   box-shadow:0 0 0 3px rgba(255,255,255,.65),0 8px 22px rgba(110,60,170,.35),inset 0 3px 0 rgba(255,255,255,.45);
   text-shadow:0 3px 0 #7a48b8,0 0 14px rgba(255,236,170,.6);letter-spacing:.5px}
-.sub{margin:10px auto 0;font-size:clamp(15px,2.2vw,22px);color:#fff;text-shadow:0 2px 0 #9a6ad8,0 0 8px rgba(120,70,190,.5)}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:30px 26px;max-width:1200px;margin:0 auto;padding:22px calc(22px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
-.card{display:block;text-decoration:none;color:inherit;animation:bob 6s ease-in-out infinite;animation-delay:var(--d);transition:transform .15s}
-.card:active{transform:scale(.95)}
-@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
-.frame{position:relative;border-radius:46% 46% 22px 22px / 30% 30% 22px 22px;padding:9px;
+.sub{display:table;margin:6px auto 0;font-size:clamp(14px,2vw,20px);color:#fff;text-shadow:0 2px 0 #9a6ad8,0 0 8px rgba(120,70,190,.5)}
+.stage{position:relative;flex:1;min-height:0;touch-action:pan-y}
+.ring{position:absolute;inset:0}
+.card{position:absolute;left:0;top:0;display:block;text-decoration:none;color:inherit;transform-origin:50% 50%;will-change:transform,opacity;cursor:pointer}
+.frame{position:relative;border-radius:46% 46% 22px 22px / 30% 30% 22px 22px;padding:4.5%;
   background:linear-gradient(145deg,#fff3c4,#e8b94f 30%,#fbe7a6 50%,#d9a23e 75%,#fff0bd);
-  box-shadow:0 10px 22px rgba(100,60,160,.35),0 0 0 3px rgba(255,255,255,.6),inset 0 2px 3px rgba(255,255,255,.8)}
-.frame:before{content:"";position:absolute;left:50%;top:-14px;width:46px;height:30px;transform:translateX(-50%);
+  box-shadow:0 10px 24px rgba(100,60,160,.35),0 0 0 3px rgba(255,255,255,.6),inset 0 2px 3px rgba(255,255,255,.8)}
+.frame:before{content:"";position:absolute;left:50%;top:-9%;width:20%;height:14%;transform:translateX(-50%);
   background:radial-gradient(ellipse at 50% 100%,#fff6d3 0 20%,transparent 21%),repeating-conic-gradient(from 270deg at 50% 100%,#f6d582 0 10deg,#d9a23e 10deg 20deg);
   clip-path:ellipse(50% 100% at 50% 100%);filter:drop-shadow(0 -1px 1px rgba(160,110,40,.5))}
-.frame img{display:block;width:100%;aspect-ratio:1180/820;object-fit:cover;border-radius:44% 44% 15px 15px / 28% 28% 15px 15px;border:3px solid rgba(255,255,255,.85);background:#efe4ff}
-.pill{position:relative;margin:-20px auto 0;width:max-content;max-width:94%;text-align:center;font-size:clamp(17px,2vw,21px);line-height:1.15;color:#fff;
-  padding:8px 18px 10px;border-radius:999px;background:linear-gradient(180deg,#bb93ee,#8e5fd0);border:3px solid #f3d27a;
-  box-shadow:0 5px 12px rgba(100,50,160,.35),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 #6f3fae}
-.note{text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 0 #8a59c9;padding:0 16px calc(24px + env(safe-area-inset-bottom));font-family:-apple-system,system-ui,sans-serif;opacity:.95}
-@media (prefers-reduced-motion:reduce){.card,.sparkles i{animation:none}}
+.frame img{display:block;width:100%;aspect-ratio:1180/820;object-fit:cover;border-radius:44% 44% 14px 14px / 28% 28% 14px 14px;border:3px solid rgba(255,255,255,.85);background:#efe4ff;pointer-events:none;-webkit-user-drag:none}
+.card .pill{position:relative;margin:-9% auto 0;width:max-content;max-width:100%;text-align:center;font-size:22px;line-height:1.15;color:#fff;
+  padding:7px 18px 9px;border-radius:999px;background:linear-gradient(180deg,#bb93ee,#8e5fd0);border:3px solid #f3d27a;
+  box-shadow:0 5px 12px rgba(100,50,160,.35),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 #6f3fae;white-space:nowrap}
+.card.sel .frame{box-shadow:0 14px 34px rgba(100,60,160,.45),0 0 0 4px rgba(255,255,255,.75),0 0 40px rgba(255,236,170,.75),inset 0 2px 3px rgba(255,255,255,.8)}
+.controls{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+.play{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:clamp(26px,3.6vw,38px);color:#fff;text-decoration:none;
+  padding:10px 46px 14px;border-radius:999px;border:4px solid #f3d27a;background:linear-gradient(180deg,#d6a6ff,#a66be6 55%,#8f55d6);
+  box-shadow:0 0 0 3px rgba(255,255,255,.7),0 10px 22px rgba(110,60,170,.4),inset 0 3px 0 rgba(255,255,255,.5);text-shadow:0 3px 0 #6f3fae;transition:transform .12s}
+.play:active{transform:scale(.94)}
+.play b{display:inline-block;width:0;height:0;border-left:22px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent;filter:drop-shadow(0 2px 0 #6f3fae)}
+.dots{display:flex;gap:10px;pointer-events:auto}
+.dots button{width:14px;height:14px;padding:0;border-radius:50%;border:2px solid #f3d27a;background:rgba(255,255,255,.65);box-shadow:0 1px 3px rgba(100,50,160,.35);cursor:pointer;transition:transform .2s,background .2s}
+.dots button.on{background:#a66be6;transform:scale(1.35)}
+.arrow{position:absolute;z-index:500;width:clamp(64px,8vw,86px);height:clamp(64px,8vw,86px);border-radius:50%;padding:0;cursor:pointer;
+  border:4px solid #f3d27a;background:radial-gradient(circle at 35% 30%,#ffe3f2,#ffb3d9 45%,#f08cc4);
+  box-shadow:0 0 0 3px rgba(255,255,255,.75),0 8px 18px rgba(150,60,130,.35),inset 0 3px 0 rgba(255,255,255,.6);transition:transform .12s;display:flex;align-items:center;justify-content:center}
+.arrow:active{transform:scale(.9)}
+.arrow svg{width:56%;height:56%;filter:drop-shadow(0 2px 0 rgba(160,90,40,.45))}
+@media (prefers-reduced-motion:reduce){.sparkles i{animation:none}}
 </style>
 </head>
 <body>
 <div class="sky"></div>
 <div class="sparkles" id="sp"></div>
-<header>
-  <h1>Shimmering Isles</h1>
-  <div class="sub">Choose your adventure!</div>
-</header>
-<main>
-<a class="card" href="diamond-rush/" style="--d:0.0s"><div class="frame"><img src="assets/thumbs/diamond-rush.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Diamond Rush</div></a>
-<a class="card" href="mermaid-gem-stack/" style="--d:0.6s"><div class="frame"><img src="assets/thumbs/mermaid-gem-stack.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Mermaid Gem Stack</div></a>
-<a class="card" href="whack-an-eel/" style="--d:1.2s"><div class="frame"><img src="assets/thumbs/whack-an-eel.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Whack-an-Eel</div></a>
-<a class="card" href="rainbow-reef-dash/" style="--d:1.8s"><div class="frame"><img src="assets/thumbs/rainbow-reef-dash.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Rainbow Reef Dash</div></a>
-<a class="card" href="galaxy-glider/" style="--d:2.4s"><div class="frame"><img src="assets/thumbs/galaxy-glider.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Galaxy Glider</div></a>
-<a class="card" href="snail-racer/" style="--d:0.0s"><div class="frame"><img src="assets/thumbs/snail-racer.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Snail Racer</div></a>
-<a class="card" href="rainbow-beats/" style="--d:0.6s"><div class="frame"><img src="assets/thumbs/rainbow-beats.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Rainbow Beats</div></a>
-<a class="card" href="art-studio/" style="--d:1.2s"><div class="frame"><img src="assets/thumbs/art-studio.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Mermaid Art Studio</div></a>
-<a class="card" href="slime-studio/" style="--d:1.8s"><div class="frame"><img src="assets/thumbs/slime-studio.jpg" alt="" loading="lazy" decoding="async"></div><div class="pill">Mermaid Slime Studio</div></a>
-</main>
-<div class="note">Tip: in Safari tap Share, then “Add to Home Screen” to play full screen. In a game, tap 🏠 twice to come back here.</div>
+<div class="app">
+  <header>
+    <h1>Shimmering Isles</h1>
+    <div class="sub">Choose your adventure!</div>
+  </header>
+  <div class="stage" id="stage">
+    <div class="ring" id="ring"></div>
+    <button class="arrow" id="prev" aria-label="Previous game"><svg viewBox="0 0 40 40"><path d="M25 7 L12 20 L25 33" fill="none" stroke="#fff6d0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 7 L12 20 L25 33" fill="none" stroke="#e0a83c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="arrow" id="next" aria-label="Next game"><svg viewBox="0 0 40 40"><path d="M15 7 L28 20 L15 33" fill="none" stroke="#fff6d0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7 L28 20 L15 33" fill="none" stroke="#e0a83c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="controls" id="controls">
+      <a class="play" id="play" href="#"><b></b>Play</a>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+</div>
 <script>
-(function(){var s=document.getElementById('sp');for(var i=0;i<22;i++){var e=document.createElement('i');
-var x=Math.random()*100,y=Math.random()*100;if(x<18&&y<14){x+=20;} // keep the top-left corner empty
-e.style.left=x+'%';e.style.top=y+'%';e.style.animationDelay=(Math.random()*3.2).toFixed(2)+'s';var k=(0.6+Math.random()*0.9).toFixed(2);e.style.width=e.style.height=(14*k)+'px';s.appendChild(e);}})();
+(function(){
+var GAMES=[{"slug": "diamond-rush", "name": "Diamond Rush"}, {"slug": "mermaid-gem-stack", "name": "Mermaid Gem Stack"}, {"slug": "whack-an-eel", "name": "Whack-an-Eel"}, {"slug": "rainbow-reef-dash", "name": "Rainbow Reef Dash"}, {"slug": "galaxy-glider", "name": "Galaxy Glider"}, {"slug": "snail-racer", "name": "Snail Racer"}, {"slug": "rainbow-beats", "name": "Rainbow Beats"}, {"slug": "art-studio", "name": "Mermaid Art Studio"}, {"slug": "slime-studio", "name": "Mermaid Slime Studio"}];
+var N=GAMES.length, ring=document.getElementById('ring'), stage=document.getElementById('stage');
+var playBtn=document.getElementById('play'), dotsEl=document.getElementById('dots'), controls=document.getElementById('controls');
+var prevB=document.getElementById('prev'), nextB=document.getElementById('next');
+var cards=[], dots=[];
+var sel=0; try{var s=sessionStorage.getItem('si.sel'); var k=GAMES.findIndex(function(g){return g.slug===s}); if(k>=0) sel=k;}catch(e){}
+var pos=sel, target=sel, anim=null, L={};
+GAMES.forEach(function(g,i){
+  var a=document.createElement('a'); a.className='card'; a.href=g.slug+'/'; a.setAttribute('aria-label',g.name); a.draggable=false;
+  a.innerHTML='<div class="frame"><img src="assets/thumbs/'+g.slug+'.jpg" alt="" decoding="async" draggable="false"></div><div class="pill"></div>';
+  a.querySelector('.pill').textContent=g.name;
+  a.addEventListener('click',function(e){e.preventDefault(); if(dragMoved) return; if(i===sel && !anim) openGame(); else spinTo(i);});
+  ring.appendChild(a); cards.push(a);
+  var d=document.createElement('button'); d.setAttribute('aria-label',g.name); d.addEventListener('click',function(){spinTo(i)}); dotsEl.appendChild(d); dots.push(d);
+});
+function mod(a,n){return ((a%n)+n)%n}
+function openGame(){ try{sessionStorage.setItem('si.sel',GAMES[sel].slug)}catch(e){} location.href=GAMES[sel].slug+'/'; }
+playBtn.addEventListener('click',function(e){e.preventDefault(); openGame();});
+function layout(){
+  var W=stage.clientWidth, H=stage.clientHeight, port=H>W;
+  var cw=port? Math.min(W*0.56, H*0.40) : Math.min(W*0.38, H*0.56);
+  var yf=port? H*0.44 : H*0.50, yb=port? H*0.12 : H*0.15;
+  L={W:W,H:H,cw:cw,port:port, rx: port? W*0.40 : W*0.40, cy:(yf+yb)/2, ry:(yf-yb)/2, yf:yf};
+  cards.forEach(function(c){c.style.width=cw+'px'; c.querySelector('.pill').style.fontSize=Math.max(16,cw*0.062)+'px';});
+  // arrows beside the centre card (never in the top-left corner)
+  var aw=prevB.offsetWidth||80;
+  var ax=Math.max(12, Math.min(W/2-cw/2-aw-14, W*0.06));
+  if(port) ax=12;
+  prevB.style.left=ax+'px'; nextB.style.right=ax+'px'; prevB.style.top=nextB.style.top=Math.max(L.yf-aw/2, 110)+'px';
+  var ch=cw*820/1180*1.09+cw*0.09; // approx frame height
+  controls.style.top=(L.yf+ch/2+cw*0.06+8)+'px';
+  render();
+}
+function render(){
+  var step=2*Math.PI/N, items=[];
+  for(var i=0;i<N;i++){
+    var d=i-pos; d=d-N*Math.round(d/N);
+    var th=d*step, x=Math.sin(th)*L.rx, z=Math.cos(th);
+    var t=(z+1)/2, sc=0.26+0.74*Math.pow(t,2.4), y=L.ry*z;
+    var c=cards[i], h=c.offsetHeight||L.cw*0.8;
+    c.style.transform='translate('+(L.W/2+x-L.cw/2)+'px,'+(L.cy+y-h/2)+'px) scale('+sc.toFixed(4)+')';
+    c.style.zIndex=Math.round(100+z*100);
+    c.style.opacity=(0.35+0.65*Math.pow(t,0.8)).toFixed(3);
+    c.style.filter=t>0.97?'none':'saturate('+(0.6+0.4*t).toFixed(2)+') brightness('+(0.85+0.15*t).toFixed(2)+')';
+    c.classList.toggle('sel',Math.abs(d)<0.5);
+    c.tabIndex=Math.abs(d)<0.5?0:-1;
+  }
+}
+function setSel(i){ sel=mod(i,N); dots.forEach(function(d,k){d.classList.toggle('on',k===sel)}); playBtn.href=GAMES[sel].slug+'/'; playBtn.setAttribute('aria-label','Play '+GAMES[sel].name); try{sessionStorage.setItem('si.sel',GAMES[sel].slug)}catch(e){} }
+function spin(delta){ spinTo(null,delta); }
+function spinTo(i,delta){
+  if(i!=null){ var d=i-mod(target,N); d=d-N*Math.round(d/N); delta=d; }
+  if(!delta) return;
+  target=target+delta; setSel(Math.round(target));
+  var from=pos, to=target, t0=performance.now(), dur=Math.min(900,420+160*Math.abs(to-from));
+  if(anim) cancelAnimationFrame(anim);
+  function f(now){ var u=Math.min(1,(now-t0)/dur), e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2; pos=from+(to-from)*e; render(); if(u<1) anim=requestAnimationFrame(f); else {anim=null; pos=to=target=mod(Math.round(target),N); pos=target; render();} }
+  anim=requestAnimationFrame(f);
+}
+prevB.addEventListener('click',function(){spin(-1)});
+nextB.addEventListener('click',function(){spin(1)});
+document.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft'){spin(-1);e.preventDefault();} else if(e.key==='ArrowRight'){spin(1);e.preventDefault();} else if(e.key==='Enter'){openGame();e.preventDefault();} });
+// swipe / drag
+var sx=null, sy=0, basePos=0, dragMoved=false, lastX=0, lastT=0, vel=0;
+stage.addEventListener('pointerdown',function(e){ if(e.target.closest('.arrow,.play,.dots')) return; if(e.clientX<110 && e.clientY<110) return; sx=e.clientX; sy=e.clientY; lastX=sx; lastT=performance.now(); vel=0; basePos=pos; dragMoved=false; });
+window.addEventListener('pointermove',function(e){ if(sx==null) return; var dx=e.clientX-sx; if(!dragMoved && Math.abs(dx)>12 && Math.abs(dx)>Math.abs(e.clientY-sy)){dragMoved=true; if(anim){cancelAnimationFrame(anim);anim=null;}}
+  if(dragMoved){ var now=performance.now(); vel=(e.clientX-lastX)/Math.max(1,now-lastT); lastX=e.clientX; lastT=now; pos=basePos-dx/(L.rx*0.8); target=pos; render(); setSel(Math.round(pos)); } });
+function endDrag(){ if(sx==null) return; sx=null; if(dragMoved){ var r=Math.round(pos - vel*0.35*1000/(L.rx*0.8)*0.25); var from=pos;
+    var to=r; var t0=performance.now(), dur=380; target=to; setSel(to); if(anim) cancelAnimationFrame(anim);
+    (function f(now){ var u=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-u,3); pos=from+(to-from)*e; render(); if(u<1) anim=requestAnimationFrame(f); else {anim=null; pos=target=mod(to,N); render();} })(t0);
+    setTimeout(function(){dragMoved=false},50); } }
+window.addEventListener('pointerup',endDrag); window.addEventListener('pointercancel',endDrag);
+window.addEventListener('resize',layout); window.addEventListener('orientationchange',function(){setTimeout(layout,200)});
+window.addEventListener('pageshow',function(){layout()});
+setSel(sel); layout();
+document.fonts&&document.fonts.ready.then(layout);
+window.__SI={get sel(){return sel}, get pos(){return pos}, spin:spin, spinTo:spinTo};
+// sparkles (keep the top-left corner empty)
+var sp=document.getElementById('sp');for(var i=0;i<22;i++){var e=document.createElement('i');var x=Math.random()*100,y=Math.random()*100;if(x<18&&y<16){x+=22;}
+e.style.left=x+'%';e.style.top=y+'%';e.style.animationDelay=(Math.random()*3.2).toFixed(2)+'s';var k=(0.6+Math.random()*0.9).toFixed(2);e.style.width=e.style.height=(14*k)+'px';sp.appendChild(e);}
+})();
 </script>
 </body>
 </html>
