@@ -113,6 +113,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1a3a;touch-action:n
 .mixsheet .mixgrid{grid-template-columns:repeat(11,minmax(0,1fr))!important;gap:26px!important}
 #btnSpk{position:absolute;right:52px;bottom:52px;width:120px;height:120px;background:radial-gradient(circle at 40% 35%,#fff,#ffd9ef);display:flex;align-items:center;justify-content:center}
 #btnSpk svg{display:block}
+.blob.tough{width:112px;height:84px;margin-top:6px;border-radius:44% 44% 36% 36%/58% 58% 34% 34%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,0) 24%),conic-gradient(from 28deg at 54% 62%,#ff9ac0,#ffc48e,#fff29c,#9af0bd,#8fd2ff,#c4a2ff,#ff9ac0);box-shadow:inset 0 -10px 18px rgba(120,60,150,.24),inset 0 6px 12px rgba(255,255,255,.35)}
 </style><!-- Shimmering Isles: iPad Home Screen meta + back-to-menu button (added for the games site) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -158,8 +159,9 @@ const TYPES=[
  {id:'fluffy',stick:11,vs:6,droop:.6,neck:.6,tear:1.9,neckH:.35,bulge:.8,spread:0.45,swirl:.8,wind:.8,k:80, ke:42,kp:75,damp:7.0,fr:3.1,creep:.35,cmax:.14,sag:.06,dRel:.30,jk:.55,sink:1.2, grip:.85,edge:4,mix:.07,jig:0,   gloss:.16,shin:7, op:1,  rough:.9,fiber:.6,cap:32,col:[214,196,255]}, // fluffy + cloud merged
  {id:'butter',stick:16,vs:9,droop:.3,neck:.25,tear:1.45,neckH:.15,bulge:.5,spread:0.22,swirl:.6,wind:.5,k:95, ke:25,kp:55,damp:9.5,fr:3.6,creep:.90,cmax:.22,sag:.08,dRel:.012,jk:.15,sink:1.0,grip:.90,edge:4,mix:.09,jig:0,   gloss:.45,shin:18,op:1,  rough:.2,fiber:0,cap:30,col:[255,226,150]},
  {id:'jelly',stick:10,vs:5,droop:.5,neck:.5,tear:1.8,neckH:.3,bulge:.9,spread:0.36,swirl:.8,wind:1.0, k:90,ke:52,kp:80,damp:7.8,fr:2.4,creep:.14,cmax:.10,sag:.05,dRel:.8, jk:1.0, sink:.85,grip:.80,edge:3,mix:.03,jig:.08, gloss:1.0,shin:75,op:1,rough:0, fiber:0,cap:30,col:[110,226,214]},
+ {id:'tough',stick:22,vs:12,droop:.1,neck:.2,tear:1.22,neckH:.1,bulge:.35,spread:.14,swirl:.5,wind:.4,k:320,ke:100,kp:90,damp:18,fr:5.5,creep:1.0,cmax:.24,sag:.04,dRel:.005,jk:.06,sink:.7,grip:.7,edge:4,mix:.05,jig:0,gloss:.6,shin:28,op:1,rough:.08,fiber:0,cap:32,col:[255,170,215]},
 ];
-let T=TYPES[0], typeIdx=0, finish=0; // finish 0 none,1 pearl,2 iridescent
+let T=TYPES[0], typeIdx=0, finish=0; const FIRM=()=>T.id==='butter'||T.id==='tough'; // finish 0 none,1 pearl,2 iridescent
 const GC=300, GR=196, NC=GC*GR, P=.5, KH=.62;
 const Hh=new Float32Array(NC);                       // world height (generated each frame)
 const LH=new Float32Array(NC); let LD=new Float32Array(NC); // local rest dome, local dents (ride with body)
@@ -177,12 +179,19 @@ const NP=56; let px=new Float32Array(NP),py=new Float32Array(NP),vx=new Float32A
 for(let k=0;k<NP;k++){const a=k/NP*6.2832;Bx[k]=Math.cos(a)*A0X;By[k]=Math.sin(a)*A0Y;}
 let AREA0=Math.PI*A0X*A0Y, BSZ=1, BHZ=1, aBoost=1, MRG=null; let sagNow=0, hs=1, hv=0, cx=LCX, cy=LCY, ang=0, vcxP=0, vcyP=0, curArea=AREA0;
 function domeH(r2){return r2>=1?0:T.edge+(T.cap-T.edge)*Math.pow(1-r2,.38);}
+// tough slime: vivid pastel-rainbow marbling baked into the colour atlas (material coordinates, so it deforms with the body and never spins)
+function paintSwirl(){ const R=Math.random, p=[R()*6.3,R()*6.3,R()*6.3,R()*6.3,R()*6.3,R()*6.3], a0=R()*6.3, ca=Math.cos(a0), sa=Math.sin(a0), dir=R()<.5?1:-1;
+  for(let v=0;v<GR;v++)for(let u=0;u<GC;u++){ const x=(u-LCX)/A0X, y=(v-LCY)/A0Y, r=Math.hypot(x,y), an=Math.atan2(y,x);
+    const w1=Math.sin(y*2.7+p[0])+.6*Math.sin(x*3.4+y*1.6+p[1]), w2=Math.sin(x*2.2-y*3.0+p[2])+.5*Math.sin(r*5.1+p[3]);
+    const t=(x*ca+y*sa)*1.15+r*1.25+dir*an/6.2832*2+.55*w1+.32*w2;
+    const h=((t*.62)%1+1)%1, sat=.5+.12*Math.sin(t*2.3+p[4]), val=.97+.03*Math.sin(t*1.7+p[5]); const c=hsv(h,sat,val), i=v*GC+u; CR[i]=c[0];CG[i]=c[1];CB[i]=c[2]; } }
+function paintDefault(){ if(T.id==='tough')paintSwirl(); else for(let i=0;i<NC;i++){CR[i]=T.col[0];CG[i]=T.col[1];CB[i]=T.col[2];} }
 function buildBody(colors){
   for(let v=0;v<GR;v++)for(let u=0;u<GC;u++){const a=(u+.5-LCX)/A0X,b=(v+.5-LCY)/A0Y; LH[idx(u,v)]=domeH(a*a+b*b);}
   LD.fill(0); for(let k=0;k<NP;k++){const a=k/NP*6.2832;Bx[k]=Math.cos(a)*A0X*BSZ;By[k]=Math.sin(a)*A0Y*BSZ;} AREA0=Math.PI*A0X*A0Y*BSZ*BSZ; aBoost=1; MRG=null;
   for(let k=0;k<NP;k++){Qx[k]=Bx[k];Qy[k]=By[k];px[k]=LCX+Bx[k];py[k]=LCY+By[k];vx[k]=vy[k]=0;}
   sagNow=0; hs=1; hv=0; ang=0;
-  if(colors) unpackColorsInto(colors); else for(let i=0;i<NC;i++){CR[i]=T.col[0];CG[i]=T.col[1];CB[i]=T.col[2];}
+  if(colors) unpackColorsInto(colors); else paintDefault();
   jig=0; N=1; pzReset(); buildLUT(); genWorld();
 }
 function reshape(){ const r=new Float32Array(CR),g=new Float32Array(CG),b=new Float32Array(CB);
@@ -229,7 +238,8 @@ const touches=new Map(); let intensity=0, jig=0, stepCount=0;
 // Lift still needs divergence (>110%) or a 300 ms hold with both fingers raised >25 px while not converged.
 const PZK={clear:{amt:1,spread:1.5,set:.5,slump:.16,wr:0,bub:1},glossy:{amt:.9,spread:1.3,set:.5,slump:.12,wr:0,bub:1},
   fluffy:{amt:.7,spread:1,set:.6,slump:.07,wr:.25,bub:0},jelly:{amt:.55,spread:.8,set:.4,slump:.05,wr:.12,bub:0},
-  butter:{amt:.3,spread:.45,set:.85,slump:.008,wr:.55,bub:0}};
+  butter:{amt:.3,spread:.45,set:.85,slump:.008,wr:.55,bub:0},
+  tough:{amt:.2,spread:.3,set:.92,slump:.004,wr:.5,bub:0}};
 function pzk(){return PZK[T.id]||PZK.jelly;}
 const PZT=new Float32Array(NC), PZP=new Float32Array(NC), PZW=new Float32Array(NC), PZTMP=new Float32Array(NC);
 const PZ={pr:0,key:'',latch:0,d0:1,s:0,sF:0,sPrev:0,De:0,el:0,elV:0,pS:0,warp:0,Mu:LCX,Mv:LCY,ax:1,ay:0,D:1,Lt:1,Lp:1,live:0,bubT:0,peakS:0,lastRate:0,fast:0};
@@ -242,7 +252,7 @@ function pzBegin(A,B,bd){ pinchBake(); undoStack.push(PZ.pre||pzSnap());
   if(undoStack.length>24)undoStack.shift();
   PZ.latch=1;PZ.live=1;PZ.pr=.25;PZ.eO=0;PZ.ePrev=0;PZ.d0=bd/.93;PZ.sF=0;PZ.pS=0;PZ.De=0;PZ.el=1;PZ.elV=0;PZ.peakS=0;PZ.fast=0;pzGeom(A,B);PZ.D0=PZ.D/.93;PZ.Lt=PZ.D0*.75;PZ.Lp=PZ.D0*.85;G.mode='pinch squeeze'; }
 function pzUpdate(A,B,bd,dt){ const K=pzk(), lam=lp().lam;
-  const s=Math.max(0,Math.min(.7,1-bd/PZ.d0)); { const prT=(touchPressure(A,s)+touchPressure(B,s))/2; PZ.pr+=(prT-PZ.pr)*Math.min(1,dt*6); } const pm=T.id==='butter'?1:(.5+1.2*PZ.pr); const rate=Math.max(0,(s-PZ.sPrev)/Math.max(dt,1e-3)); PZ.sPrev=s; PZ.s=s; PZ.lastRate=rate;
+  const s=Math.max(0,Math.min(.7,1-bd/PZ.d0)); { const prT=(touchPressure(A,s)+touchPressure(B,s))/2; PZ.pr+=(prT-PZ.pr)*Math.min(1,dt*6); } const pm=FIRM()?1:(.5+1.2*PZ.pr); const rate=Math.max(0,(s-PZ.sPrev)/Math.max(dt,1e-3)); PZ.sPrev=s; PZ.s=s; PZ.lastRate=rate;
   PZ.De+=(rate*lam*2.2-PZ.De)*Math.min(1,dt*10); PZ.fast=Math.max(PZ.fast,PZ.De);
   const ff=1/(1+2*PZ.De*PZ.De); // Maxwell: fast squeeze stays elastic (resists), slow squeeze flows
   if(s>PZ.sF)PZ.sF+=(s-PZ.sF)*Math.min(1,dt*(2.5+6*K.amt)*ff*pm); else PZ.sF+=(s-PZ.sF)*Math.min(1,dt*4);
@@ -254,7 +264,7 @@ const PZO=new Float32Array(NP);
 // Moves the ring and its rest shape together (a plastic flow, so table adhesion does not cancel it).
 function pzOutline(A,B,K,dt){ // smooth local pure shear of the outline: shorter along the pinch axis, wider across it (ellipse stays an ellipse: no corners or tips)
   const ax=B.cu-A.cu, ay=B.cv-A.cv, L=Math.hypot(ax,ay)||1, ux=ax/L, uy=ay/L, nx=-uy, ny=ux, mx=(A.cu+B.cu)/2, my=(A.cv+B.cv)/2, rad=fingerR();
-  const reach=PZ.D0*.5+rad*7, e=Math.min(.5,K.spread*K.amt*PZ.sF*.55*(T.id==='butter'?1:(.45+1.15*PZ.pr))), rate=Math.min(1,dt*(1+4*K.amt)*(T.id==='butter'?1:(.5+1.2*PZ.pr))/(1+2*PZ.De*PZ.De));
+  const reach=PZ.D0*.5+rad*7, e=Math.min(.5,K.spread*K.amt*PZ.sF*.55*(FIRM()?1:(.45+1.15*PZ.pr))), rate=Math.min(1,dt*(1+4*K.amt)*(FIRM()?1:(.5+1.2*PZ.pr))/(1+2*PZ.De*PZ.De));
   PZ.eO+=(e-PZ.eO)*rate; const E=PZ.eO, dE=E-(PZ.ePrev||0); PZ.ePrev=E; if(Math.abs(dE)<1e-6)return;
   for(let k=0;k<NP;k++){ const rx=px[k]-mx, ry=py[k]-my, t=rx*ux+ry*uy, p=rx*nx+ry*ny, w=Math.exp(-(t*t)/(reach*reach));
     const dt_=-t*.22*dE*w, dp=p*dE*w; const dx=ux*dt_+nx*dp, dy=uy*dt_+ny*dp; px[k]+=dx; py[k]+=dy; Qx[k]+=dx; Qy[k]+=dy; } }
@@ -267,7 +277,7 @@ function pzBubble(){ const n=Math.random()<.5?1:-1, off=(1.2+Math.random()*1.4)*
 function pzTarget(sF){ const K=pzk(), rad=fingerR()*1.05, D=PZ.D, ux=PZ.ax, uy=PZ.ay, R=PZ.D0*.5+rad*3.2+K.spread*rad*2.5;
   const u0=Math.max(2,Math.floor(PZ.Mu-R)),u1=Math.min(GC-3,Math.ceil(PZ.Mu+R)),v0=Math.max(2,Math.floor(PZ.Mv-R)),v1=Math.min(GR-3,Math.ceil(PZ.Mv+R));
   PZT.fill(0); PZ.box=[u0,u1,v0,v1]; if(sF<=1e-4)return;
-  const depth=(8+22*sF)*Math.max(.8,T.sink||1)*(.55+.95*PZ.pr), ridgeW=Math.max(rad*.7,D*.3), ridgeL=rad*(1.1+.9*K.spread*sF)*(T.id==='butter'?.8:1), lobeOff=rad*(1.6+K.spread*sF*2.6), lobeR=rad*(.9+K.spread*.8);
+  const depth=(8+22*sF)*Math.max(.8,T.sink||1)*(.55+.95*PZ.pr), ridgeW=Math.max(rad*.7,D*.3), ridgeL=rad*(1.1+.9*K.spread*sF)*(FIRM()?.8:1), lobeOff=rad*(1.6+K.spread*sF*2.6), lobeR=rad*(.9+K.spread*.8);
   let neg=0,posR=0,posL=0;
   for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){const i=v*GC+u, H=LH[i]; if(H<=0)continue; const dx=u-PZ.Mu,dy=v-PZ.Mv, t=dx*ux+dy*uy, p=-dx*uy+dy*ux;
     let n=0; for(const sg of [-1,1]){const ft=t-sg*D/2, e2=(ft/(rad*1.25))**2+(p/(rad*1.75))**2; if(e2<1){const b=1-e2; n-=depth*b*b*(1.0+.5*(1-K.amt));}
@@ -314,7 +324,7 @@ function smear(cu,cv,du,dv,rad){ // local-frame colour swirl where the finger sl
   { const M=Math.ceil(Math.max(Math.abs(du),Math.abs(dv))*.5)+3; copyWin(u0-M,u1+M,v0-M,v1+M); }
   for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){const d2=(u-cu)**2+(v-cv)**2; if(d2>r2)continue; const w=(1-d2/r2), ww=w*w*(3-2*w)*.5, i=v*GC+u; if(LH[i]<=0)continue;
     const su=u-du*ww, sv=v-dv*ww; CR[i]=sampleBil(tmpA[0],su,sv);CG[i]=sampleBil(tmpA[1],su,sv);CB[i]=sampleBil(tmpA[2],su,sv);}
-  for(const m of mixins){const d2=(m.u-cu)**2+(m.v-cv)**2; if(d2<r2){const w=1-d2/r2,ww=w*w*(3-2*w)*.5; m.u+=du*ww; m.v+=dv*ww; m.rot+=(du-dv)*.004*ww; if(Math.hypot(du,dv)>.15)m.sm=tNow; m.z=Math.max(.04,m.z-ww*Math.min(1,Math.hypot(du,dv))*.1);}} }
+  for(const m of mixins){const d2=(m.u-cu)**2+(m.v-cv)**2; if(d2<r2){const w=1-d2/r2,ww=w*w*(3-2*w)*.5; m.u+=du*ww; m.v+=dv*ww; m.rot+=(du-dv)*.004*ww; if(Math.hypot(du,dv)>.15)m.sm=tNow; m.z=Math.max(.04,m.z-ww*Math.min(1,m.si>=3?Math.max(0,Math.hypot(du,dv)-1.2):Math.hypot(du,dv))*.1);}} }
 function dent(lu,lv,rad,depth,dt){ // round fingertip dimple in the body's own frame (rides along, recovers per type)
   const R2=rad*rad, u0=Math.max(1,Math.floor(lu-rad)),u1=Math.min(GC-2,Math.ceil(lu+rad)),v0=Math.max(1,Math.floor(lv-rad)),v1=Math.min(GR-2,Math.ceil(lv+rad));
   const rate=Math.min(1,dt*8); let added=0;
@@ -441,6 +451,7 @@ const LP={ // per type: yield strain, plastic flow rate, sheet aspect (width/thi
   fluffy:{y:.07,fl:1.3,asp:2.6,br:.045, st:.18,fd:1.1,al:1,gl:.18,oz:0.25,lam:0.8},
   jelly: {y:.07,fl:1.5,asp:2.8,br:.05, st:.16,fd:1.2,al:1,gl:.6,oz:0.18,lam:0.6},
   butter:{y:.10,fl:.3,asp:1.5,br:.055, st:.55,fd:.5,al:1,gl:.35,oz:0,lam:1.5},
+  tough:{y:.16,fl:.16,asp:1.3,br:.05, st:.62,fd:.4,al:1,gl:.45,oz:0,lam:1.9},
   cloud: {y:.07,fl:1.3,asp:2.6,br:.045, st:.18,fd:1.1,al:1,gl:.18,oz:0.25,lam:0.8}};
 let LIFT=null, LAST=null; const GRAV=2600;
 function lp(){return LP[T.id]||LP.jelly;}
@@ -484,7 +495,7 @@ function rollLift(P,S){ // Ignore common hand motion and axial pulling; ONLY opp
   if(P.lp){const ax=(P.lp[2]-P.lp[0]+b.x-a.x)*.5,ay=(P.lp[3]-P.lp[1]+b.y-a.y)*.5,d=Math.hypot(ax,ay)||1,nx=-ay/d,ny=ax/d;
     const ra=(a.x-P.lp[0])*nx+(a.y-P.lp[1])*ny,rb=(b.x-P.lp[2])*nx+(b.y-P.lp[3])*ny;
     if(ra*rb<0){const roll=Math.sign(rb)*Math.min(Math.abs(ra),Math.abs(rb));
-      const stiff=T.id==='butter'?.35:T.id==='jelly'?.75:1;
+      const stiff=T.id==='tough'?.3:T.id==='butter'?.35:T.id==='jelly'?.75:1;
       // About one visible turn for a comfortable opposing sweep; independent of viewport scale.
       const delta=roll/(C*16)*stiff;G.mode='roll twist'; P.td=Math.max(-6,Math.min(6,(P.td||0)+delta));}
   } P.lp=[a.x,a.y,b.x,b.y];
@@ -535,7 +546,7 @@ function stepMold(P,S,h){
 // Volume-conserving: the waist loses cross-section, the same tube volume reappears as two bulges beside it,
 // which sag/ooze downward for soft types (more and faster with pressure). Maxwell rate dependence as on the table.
 const AQK={clear:{amt:1,oz:1,set:.45,slump:.22},glossy:{amt:.9,oz:.8,set:.45,slump:.18},fluffy:{amt:.75,oz:.5,set:.55,slump:.11},
-  jelly:{amt:.6,oz:.28,set:.42,slump:.07},butter:{amt:.42,oz:0,set:.85,slump:.01}};
+  jelly:{amt:.6,oz:.28,set:.42,slump:.07},butter:{amt:.42,oz:0,set:.85,slump:.01},tough:{amt:.3,oz:0,set:.92,slump:.005}};
 function aqk(){return AQK[T.id]||AQK.jelly;}
 function thumbR(){return 34;}
 function ribbonHit(P,x,y,maxExtra){ const N=P.nodes; let best=null,bd=1e9;
@@ -559,7 +570,7 @@ function airSqueezeStep(S,dt){ const K=aqk(), lam=lp().lam, pinned=new Set();
       else { const a=pair[0][1]; pr=touchPressure(a,0); s=.10+.32*pr; A.cx=a.x; A.cy=a.y; A.gap=0; }
       A.pr+=(pr-A.pr)*Math.min(1,dt*6);
       const rate=Math.max(0,(s-A.sPrev)/Math.max(dt,1e-3)); A.sPrev=s; A.De+=(rate*lam*2.2-A.De)*Math.min(1,dt*10); const ff=1/(1+2*A.De*A.De);
-      const pm=T.id==='butter'?1:(.5+1.2*A.pr);
+      const pm=FIRM()?1:(.5+1.2*A.pr);
       if(s>A.sF)A.sF+=(s-A.sF)*Math.min(1,dt*(2.5+6*K.amt)*ff*pm); else A.sF+=(s-A.sF)*Math.min(1,dt*4);
       A.pS+=(K.set*A.sF-A.pS)*Math.min(1,dt*1.6*ff); A.el=1; A.elV=0; A.on=1; A.peak=Math.max(A.peak,A.sF);
       if(K.oz>0){ const cap=K.oz*(.35+1.25*A.pr)*Math.min(1,A.sF*1.6); if(A.oz<cap)A.oz=Math.min(cap,A.oz+dt*K.oz*A.sF*(.25+2.2*A.pr*A.pr)*ff); A.ozPeak=Math.max(A.ozPeak,A.oz); }
@@ -615,7 +626,7 @@ function airImprint(S){ // carry a residual air squeeze into the landed pile: a 
 // Soft types ooze: the inner belly sags down slowly (one slow drip-lobe per grip, clear the most). Butter: firm, no ooze.
 // Maxwell rate dependence, damped rebound + partial plastic set when the grip eases.
 const GQK={clear:{amt:1,oz:1,set:.4,slump:.22},glossy:{amt:.9,oz:.8,set:.4,slump:.18},fluffy:{amt:.75,oz:.5,set:.5,slump:.11},
-  jelly:{amt:.6,oz:.28,set:.4,slump:.07},butter:{amt:.45,oz:0,set:.85,slump:.01}};
+  jelly:{amt:.6,oz:.28,set:.4,slump:.07},butter:{amt:.45,oz:0,set:.85,slump:.01},tough:{amt:.32,oz:0,set:.92,slump:.005}};
 function gqk(){return GQK[T.id]||GQK.jelly;}
 function gripR(){return 30;}
 function gripPress(t){ const pr=touchPressure(t,0); return Math.max(0,Math.min(1,(pr-.3)/.62)); } // a relaxed hold (~.3) does not squeeze
@@ -626,7 +637,7 @@ function gripSqueezeStep(S,dt){ const K=gqk(), lam=lp().lam;
     for(let e=0;e<2;e++){ const G=P.gq[e], t=both?touches.get(P.pin[e]):null; let s=0;
       if(t){ const pr=gripPress(t); G.pr+=(pr-G.pr)*Math.min(1,dt*6); s=.8*G.pr; G.on=1; } else { G.pr*=Math.exp(-dt*8); G.on=0; }
       G.s=s; const rate=Math.max(0,(s-G.sPrev)/Math.max(dt,1e-3)); G.sPrev=s; G.De+=(rate*lam*2.2-G.De)*Math.min(1,dt*10); const ff=1/(1+2*G.De*G.De);
-      const pm=T.id==='butter'?1:(.5+1.2*G.pr);
+      const pm=FIRM()?1:(.5+1.2*G.pr);
       if(s>G.sF)G.sF+=(s-G.sF)*Math.min(1,dt*(2.5+6*K.amt)*ff*pm); else G.sF=s;          // easing pressure: elastic part rebounds below
       const tP=K.set*G.sF; if(tP>G.pS)G.pS+=(tP-G.pS)*Math.min(1,dt*1.2*ff); else G.pS=Math.max(tP,G.pS*Math.exp(-K.slump*dt)); // plastic set, slow slump
       const tgt=Math.max(0,G.sF-G.pS), w=16; for(let k=0;k<3;k++){const h=dt/3; G.EV+=(w*w*(tgt-G.E)-2*.72*w*G.EV)*h; G.E+=G.EV*h;}
@@ -689,7 +700,7 @@ function liftStep(dt){
   for(const P of S.pieces){rollLift(P,S);P.grip=P.grip||[null,null];
     for(let e=0;e<2;e++){if(P.pin[e]!=null&&!P.grip[e])P.grip[e]={strength:.85,age:0};const g=P.grip[e];if(!g)continue;
       g.age+=dt;if(P.pin[e]!=null){g.strength=Math.min(1,g.strength+dt*5);const hr=handRate(P,e);g.mt=(g.mt||0)+dt*hr;g.mg=(g.mg||0)+dt*Math.max(.3,hr);}
-      else if(T.id!=='butter')g.strength=Math.max(.35,g.strength-dt*L.oz*.22);}}
+      else if(!FIRM())g.strength=Math.max(.35,g.strength-dt*L.oz*.22);}}
 
   for(let ss=0;ss<SUB;ss++){
     for(const P of S.pieces){if(P.mold){stepMold(P,S,h);continue;}if(S.rel>=0){stepReleasedRibbon(P,S,h);continue;} const N=P.nodes, nn=N.length;
@@ -834,14 +845,14 @@ function texTri(g,img,p0,p1,p2,t0,t1,t2){ // affine-map a texture triangle onto 
 // fist (index/thumb web), out below the pinky and around the thumb. Each outflow is a rounded lobe that grows, sags
 // under gravity and is re-gripped (merges back) in a staggered cycle, so the whole blob keeps kneading. The height field
 // is renormalised, so the palm thins as lobes grow (volume conserved). Pressure speeds it up and enlarges the lobes.
-const HMK={clear:{r:1,a:1},glossy:{r:.8,a:.92},fluffy:{r:.55,a:.78},jelly:{r:.4,a:.62},butter:{r:0,a:.5}};
+const HMK={clear:{r:1,a:1},glossy:{r:.8,a:.92},fluffy:{r:.55,a:.78},jelly:{r:.4,a:.62},butter:{r:0,a:.5},tough:{r:0,a:.42}};
 const HLOBES=[[.56,-.51,1,-.08,0],[.64,-.09,1,0,.36],[.61,.33,1,.12,.69],[-.15,-1.06,-.12,-1,.18],[.28,.9,.35,1,.52],[-.86,-.45,-1,-.35,.85],[-.86,.4,-1,.3,.05]];
 function handPress(P,e){ if(P.gq&&!P.mold)return P.gq[e].pr||0; const t=P.pin&&P.pin[e]!=null?touches.get(P.pin[e]):null; return t?gripPress(t):0; }
 function handRate(P,e){ const K=HMK[T.id]||HMK.jelly; return K.r*(1+1.4*handPress(P,e)); }
 function handMold(P,e,st){ const K=HMK[T.id]||HMK.jelly, pr=handPress(P,e), t=Math.round((st.mt||0)*8)/8, grow=1-Math.exp(-(st.mg||0)/1.6), L=[];
   // each outflow = a rounded capsule rooted INSIDE the body (always connected) with a droplet bulb at its tip
   const lobe=(bx,by,ux,uy,len,sag,r,A)=>{const x0=bx-ux*.16,y0=by-uy*.16,x1=bx+ux*len,y1=by+uy*len+sag;return {x0,y0,x1,y1,r,A,dx:x1-x0,dy:y1-y0};};
-  if(T.id==='butter'){ const sq=Math.max(0,Math.min(1,pr+(st.mg>0?.25:0)));          // firm: static bulges into the hand, no ooze
+  if(FIRM()){ const sq=Math.max(0,Math.min(1,pr+(st.mg>0?.25:0)));          // firm: static bulges into the hand, no ooze
     for(const [bx,by,dx,dy] of HLOBES){const d=Math.hypot(dx,dy);L.push(lobe(bx,by,dx/d,dy/d,.05+.07*sq,0,.2,.26*K.a*(.4+.6*sq)));}
     return {L,gap:.16*(.4+.6*sq),key:'b'+Math.round(sq*20)}; }
   const amp=K.a*(.55+.8*pr)*(.35+.65*grow);
@@ -971,7 +982,7 @@ function paintPiece(P,fa=1,g=ctx){ const S=LIFT,L=lp(), Q=smoothPts(P); if(Q.len
 
 }
 
-function step(dt){ for(const t of touches.values())if(t.on||t.push)fingerT=tNow; stepBlobs(dt); if(LIFT){liftStep(dt);return;} gesture(dt); if(LIFT)return; pinchStep(dt); stepCount++; if(stepCount%6===0)keepMixinsInside(); stepVessel(dt); stepFalling(dt); let inten=0; const fingers=[];
+function step(dt){ for(const t of touches.values())if(t.on||t.push)fingerT=tNow; stepBlobs(dt); stepLoose(dt); if(LIFT){liftStep(dt);return;} gesture(dt); if(LIFT)return; pinchStep(dt); stepCount++; if(stepCount%6===0)keepMixinsInside(); stepVessel(dt); stepFalling(dt); let inten=0; const fingers=[];
   for(const t of touches.values()){ if(!t.on&&!t.push)continue; const rad=fingerR()*(0.75+.35*t.press);
     {let fu=t.du/dt,fv=t.dv/dt; const fs=Math.hypot(fu,fv); if(fs>VMAX){fu*=VMAX/fs;fv*=VMAX/fs;} if(t.repin>0)t.repin-=dt; if(t.on&&!t.pins&&!(t.repin>0)) t.pins=makePins(t.cu,t.cv,rad);
       fingers.push({u:t.cu,v:t.cv,fu,fv,rad,grab:t.on,pins:t.on?t.pins:null});}
@@ -1160,11 +1171,10 @@ function drawMix(g,kind,col){
   g.globalAlpha=1;
 }
 // embedded mix-ins live in plane coordinates and ride the material when it is smeared
-let mixins=[]; let scoops=[]; const MIX_CAP=520;
+let mixins=[]; let scoops=[];
 function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)/4294967296;};}
 function addScoop(pi,si,qty,seed,at,record=true){
-  const count=SCOOP[si]*qty; const room=MIX_CAP-mixins.length; if(room<=0){jig=.08;return null;}
-  const n=Math.min(count,room), R1=rng(seed), gid=seed; let c=null;
+  const count=SCOOP[si]*qty; const n=count, R1=rng(seed), gid=seed; let c=null;
   if(at){const p=worldToPlane(at.x,at.y); worldToLocal(p.u,p.v,_o2); c={u:_o2.u,v:_o2.v};}
   let made=0;
   for(let k=0;k<n*40&&made<n;k++){
@@ -1173,8 +1183,10 @@ function addScoop(pi,si,qty,seed,at,record=true){
     if(sampleBil(LH,u,v)<6||!mixFree(u,v,pi,si,null))continue;
     mixins.push({pi,ci,si,u,v,z,rot,gid,born:tNow}); made++;
   }
+  for(let k=made;k<n;k++){ const a=R1()*6.283, r0=Math.sqrt(R1()); const gp=planeToWorld(cx+Math.cos(a)*r0*A0X*.5,cy+Math.sin(a)*r0*A0Y*.5,0); // slime is full: the rest drops onto the table
+    spawnLoose({pi,ci:Math.floor(R1()*8),si,x:gp.x,y:gp.y,hz:140+R1()*120,vx:(R1()-.5)*160,vy:(R1()-.5)*60,gid}); }
   const sc={pi,si,qty,seed,at:c?{u:c.u/GC,v:c.v/GR}:null}; if(record){scoops.push(sc);undoStack.push({t:'mix',gid});}
-  if(!made)jig=.08; sfx.rattle(made,pi); return sc;
+  if(!made&&!(n>made))jig=.08; sfx.rattle(made,pi); return sc;
 }
 // ---------- REALISTIC DECORATION RENDERING ----------
 // Bigger items: volumetric. The flat art is used only as albedo (baked highlights suppressed), a rounded height field is
@@ -1332,8 +1344,8 @@ function drawMixins(g,scale){
   const jk=1+Math.sin(tNow*14)*jig;
   for(const m of mixins){ if(PZ.warp){pzFwd(m.u,m.v,_pz);localToWorld(_pz.u,_pz.v,_o2);} else localToWorld(m.u,m.v,_o2); const h=sampleBil(Hh,_o2.u,_o2.v); if(h<1.2)continue;
     const emb=clear?m.z*.75:m.z*.35; const p=planeToWorld(_o2.u,_o2.v,h*(1-emb));
-    let al; if(clear) al=1-m.z*.5; else al=m.z<.5?1:Math.max(0,1-(m.z-.5)*4); al*=Math.min(1,(h-1.2)/2); if(al<=.02)continue;
-    const sc=ms*(clear?1-m.z*.3:1)*Math.min(1,(tNow-m.born)*3+.2);
+    let al; if(clear) al=1-m.z*.5; else al=m.z<.5?1:Math.max(0,1-(m.z-.5)*4); if(m.si>=3)al=Math.max(.2,al); al*=Math.min(1,(h-1.2)/2); if(al<=.02)continue;
+    const sc=ms*(clear?1-m.z*.3:1)*(m.si>=3?1-.14*m.z:1)*Math.min(1,(tNow-m.born)*3+.2);
     const gx=(sampleBil(Hh,_o2.u+1,_o2.v)-sampleBil(Hh,_o2.u-1,_o2.v))*.5, gy=(sampleBil(Hh,_o2.u,_o2.v+1)-sampleBil(Hh,_o2.u,_o2.v-1))*.5;
     drawDecor(g,m,(p.x-scale.x)*scale.k,(p.y-scale.y)*scale.k,sc,scale.k,al*(clear?.9:.97),gx,gy,emb,clear);
   }
@@ -1344,7 +1356,7 @@ const SWATCH=['#ff8fc8','#ff5a7a','#ffb36b','#ffe96b','#7fe8a8','#5fd4ff','#8f8b
 function hexRGB(h){const n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255];}
 function snapColors(){return {r:CR.slice(),g:CG.slice(),b:CB.slice()};}
 const COL_UNDO_MAX=20; let colorStrokeOpen=false;
-function packAtlas(r,g,b){ return {r:Float32Array.from(r), g:Float32Array.from(g), b:Float32Array.from(b)}; }
+function packAtlas(r,g,b){ return {r:Uint8ClampedArray.from(r), g:Uint8ClampedArray.from(g), b:Uint8ClampedArray.from(b)}; }
 function unpackAtlas(c,r,g,b){ r.set(c.r); g.set(c.g); b.set(c.b); }
 function snapAllColors(){ saveActive(); return {t:'col', first:firstColor, nCols, list:blobs.map(q=>({b:q,d:packAtlas(q.CR,q.CG,q.CB)}))}; }
 function pushColorUndo(){ const e=snapAllColors(); undoStack.push(e); let n=0; for(let i=undoStack.length-1;i>=0;i--) if(undoStack[i].t==='col'&&++n>COL_UNDO_MAX) undoStack.splice(i,1); if(undoStack.length>40)undoStack.shift(); refreshUndoControl(); }
@@ -1395,7 +1407,8 @@ function makeSlimeAudio(opts){
     glossy:{wet:.85,bub:.75,bf:1.3,lp:8500,crack:1,airy:0,wob:0,thick:.5,click:1},
     fluffy:{wet:.28,bub:.12,bf:.85,lp:4200,crack:.35,airy:1,wob:0,thick:.4,click:0},
     jelly:{wet:.55,bub:.3,bf:.7,lp:3400,crack:.3,airy:0,wob:1,thick:.85,click:.1},
-    butter:{wet:0,bub:0,bf:.6,lp:850,crack:0,airy:0,wob:0,thick:1,click:0}};
+    butter:{wet:0,bub:0,bf:.6,lp:850,crack:0,airy:0,wob:0,thick:1,click:0},
+    tough:{wet:.05,bub:0,bf:.5,lp:1350,crack:0,airy:0,wob:0,thick:1.3,click:0,squeak:1}};
   const prof=t=>PROF[t]||PROF.jelly;
   // ---- graph: grains -> slimeLP (type colour) -> slimeBus -> master -> limiter -> out ; ui -> uiBus -> master
   const out=ac.createGain(); out.gain.value=.9;
@@ -1427,7 +1440,11 @@ function makeSlimeAudio(opts){
     s.frequency.setValueAtTime(rr(95,130),t); s.frequency.exponentialRampToValueAtTime(70,t+.45); lfo.frequency.value=rr(9,13); lg.gain.value=.45; g2.gain.value=.55;
     lfo.connect(lg); lg.connect(g2.gain); s.connect(g); g.connect(g2); g2.connect(slimeLP); env(g,t,.01,.2*amt,.45); s.start(t); lfo.start(t); s.stop(t+.5); lfo.stop(t+.5); }
   // ---- slime events --------------------------------------------------------------------------
+  // tough slime: a deep rubbery stretch-squeak (low glide with a slow vibrato + a muted second partial), no wet pops
+  function squeak(t,amt,rise){ amt=Math.max(.05,Math.min(1,amt)); const f0=rr(118,150)*(1+.25*(rise||0)), f1=f0*rr(1.35,1.75), d=.16+.2*amt;
+    tone(t,f0,f1,d,.12+.16*amt,{a:.012}); tone(t+.01,f0*1.51,f1*1.46,d*.8,.035+.05*amt,{a:.015}); noise(t,d*.9,.05+.05*amt,{type:'lowpass',f:520,f2:760,q:1.2,buf:brown,a:.02}); }
   function squelch(type,amt,t){ t=t==null?clock():t; const P=prof(type); amt=Math.max(.05,Math.min(1,amt));
+    if(type==='tough'){ squeak(t,amt*.8,0); tone(t,70,48,.18,.12*amt,{a:.01}); return; }
     if(type==='butter'){ // thick and muffled: soft low press, no wet pops
       noise(t,.16+.12*amt,.22*amt+.05,{type:'lowpass',f:380,f2:220,q:1.4,buf:brown,a:.02}); tone(t,95,60,.16,.16*amt,{a:.012}); return; }
     const dur=.07+.13*amt, f0=rr(380,520)*P.bf, f1=f0*rr(2.2,3.4)*(.7+amt*.6);
@@ -1443,18 +1460,19 @@ function makeSlimeAudio(opts){
     setMuted(m){glide(master.gain,m?0:1,clock(),.03);},
     touch(type,pr){squelch(type,.22+.4*(pr||0));},                     // finger lands on the slime
     press(type,pr){squelch(type,.35+.65*(pr||0));},                    // pressing harder: louder, wetter
-    poke(type,pr){const P=prof(type),t=clock(); squelch(type,.3+.35*(pr||0),t); if(type!=='butter')bubble(t+.05,rr(380,520)*P.bf,.16,.05);},
-    release(type){const P=prof(type),t=clock(); if(type==='butter'){noise(t,.12,.08,{type:'lowpass',f:300,buf:brown,a:.01});return;}
+    poke(type,pr){const P=prof(type),t=clock(); squelch(type,.3+.35*(pr||0),t); if(type!=='butter'&&type!=='tough')bubble(t+.05,rr(380,520)*P.bf,.16,.05);},
+    release(type){const P=prof(type),t=clock(); if(type==='tough'){tone(t,rr(150,180),rr(95,110),.14,.08,{a:.006});noise(t,.1,.05,{type:'lowpass',f:320,buf:brown,a:.01});return;} if(type==='butter'){noise(t,.12,.08,{type:'lowpass',f:300,buf:brown,a:.01});return;}
       tone(t,rr(230,300)*P.bf,rr(600,800)*P.bf,.06,.13*(.4+.6*P.wet),{a:.002}); crackle(t,P,Math.round(2+4*P.bub),.12,.06);}, // suction "tock" as the finger unsticks
     unstick(type){const P=prof(type),t=clock(); // lifting off the table: peel crackles + a sucking sweep
+      if(type==='tough'){squeak(t,.9,1);noise(t,.3,.1,{type:'lowpass',f:260,f2:480,buf:brown,a:.05});return;}
       if(type==='butter'){noise(t,.3,.14,{type:'lowpass',f:250,f2:500,buf:brown,a:.05});return;}
       noise(t,.32,.14*(.4+.6*P.wet),{f:280,f2:1400,q:2.5,a:.03}); crackle(t,P,Math.round(10+14*Math.max(P.crack,P.bub)),.35,.09); tone(t+.25,220*P.bf,520*P.bf,.05,.1*P.wet);},
-    snap(type){const P=prof(type),t=clock(); noise(t,.02,.25,{f:2500,q:1.5,prio:1}); if(type!=='butter'){bubble(t+.01,900*P.bf,.18,.03);crackle(t,P,8,.12,.08);} tone(t,160,70,.12,.2*P.thick);},
+    snap(type){const P=prof(type),t=clock(); noise(t,.02,.25,{f:2500,q:1.5,prio:1}); if(type==='tough'){squeak(t,1,1.2);tone(t+.02,95,40,.22,.3,{a:.004,prio:1});} if(type!=='butter'&&type!=='tough'){bubble(t+.01,900*P.bf,.18,.03);crackle(t,P,8,.12,.08);} tone(t,160,70,.12,.2*P.thick);},
     plop(type,v){const P=prof(type),t=clock(); v=Math.max(.15,Math.min(1,v)); // wet slap when it lands / is flung
-      if(type==='butter'){tone(t,120,48,.2,.42*v,{a:.004,prio:1}); noise(t,.12,.16*v,{type:'lowpass',f:500,f2:200,buf:brown,prio:1});return;}
+      if(type==='butter'||type==='tough'){tone(t,type==='tough'?100:120,48,.2,.42*v,{a:.004,prio:1}); noise(t,.12,.16*v,{type:'lowpass',f:500,f2:200,buf:brown,prio:1}); if(type==='tough')squeak(t+.02,.4*v,0); return;}
       noise(t,.03+.03*v,(.22+.35*v)*(.4+.6*P.wet),{type:'highpass',f:700,q:.7,prio:1}); noise(t,.12+.1*v,.2*v,{f:500,f2:1500,q:2});
       tone(t,rr(110,135),45,.18+.1*v,.42*v*P.thick,{a:.003,prio:1}); crackle(t+.03,P,Math.round(4+12*v*P.bub+2),.35,.1*v); if(P.wob)wobble(t+.03,v);},
-    drip(type){const P=prof(type),t=clock(); if(type==='butter')return; bubble(t,rr(650,950)*P.bf,.1,.035); tone(t+.03,rr(1100,1500)*P.bf,0,.06,.025,{a:.002});},
+    drip(type){const P=prof(type),t=clock(); if(type==='butter'||type==='tough')return; bubble(t,rr(650,950)*P.bf,.1,.035); tone(t+.03,rr(1100,1500)*P.bf,0,.06,.025,{a:.002});},
     snapSquish(type,amt){squelch(type,amt);},
     // ---- continuous beds, driven every frame by gesture speed (silent when the hand is still)
     cont(s){ const t=clock(),P=prof(s.type),dt=Math.max(.001,s.dt||1/30);
@@ -1463,20 +1481,21 @@ function makeSlimeAudio(opts){
       glide(bed.smear.g.gain,sm*.16*(type0(s.type)?.55:1),t,.04); glide(bed.smear.f.frequency,(700+1500*sm)*(s.type==='butter'?.4:1)*(P.airy?1.4:1),t,.05);
       const wetMove=Math.max(sq,zq); glide(bed.squish.g.gain,wetMove*(.22*(.3+.7*P.wet)+(s.type==='butter'?.12:0)),t,.04);
       glide(bed.squish.f.frequency,(s.type==='butter'?260:380+900*wetMove*P.bf)*rr(.8,1.25),t,.03);
-      glide(bed.stretch.g.gain,st*(s.type==='butter'?.06:.15),t,.05); glide(bed.stretch.f.frequency,Math.min(2600,300+900*Math.min(2,s.len||0))*(s.type==='butter'?.5:1),t,.05);
+      if(s.type==='tough'){ acc.tq=(acc.tq||0)+st*dt*2.6; if(acc.tq>=1){acc.tq=0; squeak(t,.3+.7*st,Math.min(1,(s.len||0)*.6));} }
+      glide(bed.stretch.g.gain,st*(s.type==='butter'?.06:s.type==='tough'?.09:.15),t,.05); glide(bed.stretch.f.frequency,Math.min(2600,300+900*Math.min(2,s.len||0))*(s.type==='butter'?.5:1),t,.05);
       glide(bed.ooze.g.gain,s.type==='butter'?oz*.05:oz*.12*(.4+.6*P.wet),t,.12); glide(bed.ooze.f.frequency,s.type==='butter'?160:260+260*oz,t,.2);
       // grains: crackly air pops while kneading / squeezing / stretching (most for glossy and clear)
       const rate=(sm*14+wetMove*26+st*18*(.4+.6*P.crack)+oz*5)*(.25+.75*Math.max(P.bub,P.crack,P.airy*.6));
-      acc.cr+=rate*dt; while(acc.cr>=1){acc.cr-=1; if(s.type!=='butter')crackle(t+R()*dt,P,1,0,.05+.07*Math.max(sm,wetMove,st));}
+      acc.cr+=rate*dt; while(acc.cr>=1){acc.cr-=1; if(s.type!=='butter'&&s.type!=='tough')crackle(t+R()*dt,P,1,0,.05+.07*Math.max(sm,wetMove,st));}
       // wetter squelch blips while squeezing / kneading hard
       acc.sq+=(wetMove*3+sm*1.2)*dt; if(acc.sq>=1){acc.sq=0; squelch(s.type,.2+.6*Math.max(wetMove,sm*.6)*(.6+.4*(s.pr||0)),t+R()*dt);}
       // gooey molding: slow oozing glugs and the odd drip
-      acc.oz+=oz*dt*(s.type==='butter'?.6:2.2); if(acc.oz>=1){acc.oz=0; if(s.type==='butter')noise(t,.18,.05,{type:'lowpass',f:220,buf:brown,a:.04}); else {tone(t,rr(150,210),rr(260,340),.12,.08*P.wet+.03,{a:.02}); bubble(t+.08,rr(500,800)*P.bf,.05,.03);}}
+      acc.oz+=oz*dt*(type0(s.type)?.6:2.2); if(acc.oz>=1){acc.oz=0; if(type0(s.type))noise(t,.18,.05,{type:'lowpass',f:220,buf:brown,a:.04}); else {tone(t,rr(150,210),rr(260,340),.12,.08*P.wet+.03,{a:.02}); bubble(t+.08,rr(500,800)*P.bf,.05,.03);}}
       acc.dr+=(s.drip||0)*dt; if(acc.dr>=1){acc.dr=0; api.drip(s.type);} },
     // ---- buttons (cute, short, soft) ----------------------------------------------------------
     ui(kind,arg){ const t=clock(),U={dest:uiBus,prio:1};
       if(kind==='tap'){tone(t,rr(860,900),700,.06,.1,{...U,type:'triangle'}); noise(t,.008,.04,{f:3000,q:2,dest:uiBus,prio:1});}
-      else if(kind==='type'){const b=[523,587,659,784,880][(arg|0)%5]; tone(t,b*.6,b*1.2,.09,.16,{...U,a:.002}); tone(t+.075,b,b*1.8,.1,.13,{...U,a:.002}); tone(t+.16,b*1.5,b*2.6,.06,.07,{...U,a:.002});}
+      else if(kind==='type'){const b=[523,587,659,784,880,988][(arg|0)%6]; tone(t,b*.6,b*1.2,.09,.16,{...U,a:.002}); tone(t+.075,b,b*1.8,.1,.13,{...U,a:.002}); tone(t+.16,b*1.5,b*2.6,.06,.07,{...U,a:.002});}
       else if(kind==='color'){tone(t,rr(300,340),rr(700,760),.12,.14,{...U,a:.004}); tone(t+.09,rr(520,560),rr(1050,1150),.08,.07,{...U,a:.003});}
       else if(kind==='sparkle'||kind==='charm'){const sc=[1046.5,1174.7,1318.5,1568,1760,2093,2349.3,2637]; const n=kind==='charm'?6:4; let k=Math.floor(R()*3);
         for(let i=0;i<n;i++){const f=sc[Math.min(sc.length-1,k)]; k+=1+(R()<.4?1:0); const tt=t+i*(kind==='charm'?.07:.05)+R()*.01; tone(tt,f,0,.5,.07,{...U,a:.002}); tone(tt,f*2.76,0,.22,.018,{...U,a:.002});}
@@ -1489,7 +1508,7 @@ function makeSlimeAudio(opts){
       else if(kind==='glass'){tone(t,1760,0,.7,.06,U); tone(t,4224,0,.3,.02,U);}
       else if(kind==='ok'){tone(t,659,0,.25,.08,U); tone(t+.08,988,0,.35,.07,U);} }
   };
-  function type0(ty){return ty==='butter';}
+  function type0(ty){return ty==='butter'||ty==='tough';}
   const acc={cr:0,sq:0,oz:0,dr:0};
   // loop beds start once, at zero gain (the gesture speed opens them)
   function mkBed(buf,type,f,q){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=buf; s.loop=true; fl.type=type; fl.frequency.value=f; fl.Q.value=q; g.gain.value=0; s.connect(fl); fl.connect(g); g.connect(slimeLP); s.start(clock()); return {s,f:fl,g};}
@@ -1531,7 +1550,7 @@ const sfx=(()=>{ let eng=null, muted=false, uiSound=0, uiDepth=0;
         if(S.landT&&!SG.landT&&!SG.contact.size)emit('plop',ty,Math.min(1,.35+SG.vmax/2600)); SG.landT=S.landT||0; stretch*=.3; }
       S.pieces.forEach((P,i)=>{ const A=P.aq; if(A&&A.on){const k='a'+i,o=SG.aq.get(k)||0,r=Math.abs((A.sF||0)-o)/el; SG.aq.set(k,A.sF||0); squeeze=Math.max(squeeze,Math.min(1,r*2)*(.5+.5*(A.pr||0))); if(!SG.aq.get(k+'on'))emit('press',ty,.35+.6*(A.pr||0)); SG.aq.set(k+'on',1);} else SG.aq.set('a'+i+'on',0);
         if(P.gq&&!P.mold)P.gq.forEach((g,e)=>{ if(!g)return; const k=i+':'+e,o=SG.gq.get(k)==null?(g.pr||0):SG.gq.get(k),r=Math.abs((g.pr||0)-o)/el; SG.gq.set(k,g.pr||0); squeeze=Math.max(squeeze,Math.min(1,r*1.6)*(.4+.6*(g.pr||0))); if((g.pr||0)>o+.004&&(g.pr||0)>.55&&!SG.gq.get(k+'h')){emit('press',ty,g.pr);SG.gq.set(k+'h',1);} if((g.pr||0)<.4)SG.gq.set(k+'h',0); });
-        if(P.grip&&P.pin)for(let e=0;e<2;e++){ if(P.grip[e]&&P.pin[e]!=null){ const hr=handRate(P,e); ooze=Math.max(ooze,Math.min(1,hr/1.6)); if(ty!=='butter')drip=Math.max(drip,.35*Math.min(1,moldFlow(S,P,e)+.2)*hr); } } });
+        if(P.grip&&P.pin)for(let e=0;e<2;e++){ if(P.grip[e]&&P.pin[e]!=null){ const hr=handRate(P,e); ooze=Math.max(ooze,Math.min(1,hr/1.6)); if(ty!=='butter'&&ty!=='tough')drip=Math.max(drip,.35*Math.min(1,moldFlow(S,P,e)+.2)*hr); } } });
     } else if(SG.lift){ if(!SG.contact.size&&!SG.landT)emit('plop',ty,.5); }
     SG.lift=S?1:0;
     emit('cont',{type:ty,dt:el,smear,squish:Math.min(1,squish),stretch,len,ooze,squeeze,drip,pr:prMax}); }
@@ -1557,7 +1576,7 @@ const sfx_removed=(()=>{let ac=null,master,sfxG,musG,noiseBuf,sq,sqF,sqG,wob,wob
   function burst(freq,dur,peak,q=2){ if(!ac)return; const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=noiseBuf; s.playbackRate.value=.6+Math.random()*.6; f.type='bandpass'; f.frequency.value=freq; f.Q.value=q; s.connect(f);f.connect(g);g.connect(sfxG); env(g,t,.008,peak,dur); s.start(t,Math.random()); s.stop(t+dur+.05);}
   let clickAcc=0;
   function update(dt,inten,type){ if(!ac)return; const i=Math.min(1,inten/900); const t=ac.currentTime;
-    const cut={glossy:700,clear:900,fluffy:1600,butter:450,jelly:500,cloud:2000}[type.id];
+    const cut={glossy:700,clear:900,fluffy:1600,butter:450,tough:380,jelly:500,cloud:2000}[type.id];
     sqF.frequency.setTargetAtTime(cut*(.6+i*.8),t,.05); sqG.gain.setTargetAtTime(i*(type.id==='fluffy'||type.id==='cloud'?.25:.35),t,.06);
     wobG.gain.setTargetAtTime(type.id==='jelly'?i*.08:0,t,.08); wob.frequency.setTargetAtTime(90+i*60+Math.sin(t*9)*12,t,.05);
     clickAcc+=dt*i*(type.id==='fluffy'?6:type.id==='cloud'?3:14); if(clickAcc>1){clickAcc=0; burst(type.id==='butter'?500:900+Math.random()*700,.05,.12*i+.02,6);
@@ -1593,6 +1612,7 @@ function touchPressure(t,closure){ const cl=x=>Math.max(0,Math.min(1,x)); if(!t)
 function onDown(e){ if(busy)return; const p=toLocal(e); if(p.x<360&&p.y<360)return; // top-left stays empty and inert
   sfx.init(); try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(vessel&&vessel.held==null&&vesselHit(p)){vesselDown(e,p);return;}
+  if(armed&&armed.held==null&&!LIFT&&!touches.size){armedDown(e,p);return;}
   if(LIFT&&LIFT.pieces.some(P=>P.mold)){const S=LIFT;
     for(const P of S.pieces){if(!P.mold)continue;const en=P.moldEnd,n=P.nodes[en],r=moldRadius(P,en),flow=moldFlow(S,P,en);
       if(Math.abs(p.x-n.x)<r*1.05&&p.y>n.y-r*1.2&&p.y<n.y+r*(1.65+flow*1.6)&&P.pin[en]==null){
@@ -1601,21 +1621,21 @@ function onDown(e){ if(busy)return; const p=toLocal(e); if(p.x<360&&p.y<360)retu
   const q=worldToPlane(p.x,p.y); if(!LIFT&&![...touches.values()].some(t=>t.on||t.push)){const b=pickBlob(q.u,q.v); if(b&&b!==AB_){activate(b);genWorld();}}
   const on=sampleBil(Hh,q.u,q.v)>.5;
   touches.set(e.pointerId,{on,cu:q.u,cv:q.v,du:0,dv:0,x:p.x,y:p.y,sx:p.x,sy:p.y,t0:tNow*1000,moved:0,press:0,still:0}); touchSense(touches.get(e.pointerId),e); if(on)guideDone(3); }
-function onMove(e){ if(vessel&&vessel.held===e.pointerId){vesselMove(toLocal(e));return;} const t=touches.get(e.pointerId); if(!t)return; const p=toLocal(e); touchSense(t,e);
+function onMove(e){ if(vessel&&vessel.held===e.pointerId){vesselMove(toLocal(e));return;} if(armed&&armed.held===e.pointerId){armedMove(toLocal(e));return;} const t=touches.get(e.pointerId); if(!t)return; const p=toLocal(e); touchSense(t,e);
   t.moved=Math.max(t.moved,Math.hypot(p.x-t.sx,p.y-t.sy));
 
   const du=(p.x-t.x)/C, dv=(p.y-t.y)/(C*P); t.x=p.x;t.y=p.y; t.still=0;
   if(!t.on){const q=worldToPlane(p.x,p.y); t.du+=q.u-t.cu; t.dv+=q.v-t.cv; t.cu=q.u; t.cv=q.v; t.push=true; return;}
   t.du+=du; t.dv+=dv; t.cu+=du; t.cv+=dv; }
-function onUp(e){ if(vessel&&vessel.held===e.pointerId){vesselUp(e);return;} const t=touches.get(e.pointerId); if(!t)return; touches.delete(e.pointerId); if(!touches.size)colorStrokeOpen=false; if(!t.on)return;
+function onUp(e){ if(vessel&&vessel.held===e.pointerId){vesselUp(e);return;} if(armed&&armed.held===e.pointerId){armedUp(e);return;} const t=touches.get(e.pointerId); if(!t)return; touches.delete(e.pointerId); if(!touches.size)colorStrokeOpen=false; if(!t.on)return;
   const dt=tNow*1000-t.t0; if(dt<230&&t.moved<25){sfx.poke(touchPressure(t,0)); if(t.lu!=null)ripples.push({lu:t.lu,lv:t.lv,t:0}); hv-=T.jk*.5;} else sfx.pop(T); jig=Math.max(jig,T.jig); hv+=T.jk*1.6; }
 cv.addEventListener('pointerdown',onDown); cv.addEventListener('pointermove',onMove); cv.addEventListener('pointerup',onUp); cv.addEventListener('pointercancel',onUp);
 // Pointer capture normally owns release; window is a safe fallback if capture is lost.
-for(const kind of ['pointerup','pointercancel'])window.addEventListener(kind,e=>{if(vessel&&vessel.held===e.pointerId)vesselUp(e);});
+for(const kind of ['pointerup','pointercancel'])window.addEventListener(kind,e=>{if(vessel&&vessel.held===e.pointerId)vesselUp(e); if(armed&&armed.held===e.pointerId)armedUp(e);});
 document.addEventListener('gesturestart',e=>e.preventDefault()); document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 
 // ---------- decoration vessel: a pearly shell dish on the table; drag it over the slime and it tilts & pours ----------
-let vessel=null, falling=[], ripples=[];
+let vessel=null, falling=[], ripples=[], loose=[], armed=null;
 const VR=150; // vessel radius (world px)
 function vHome(){ if(tray.x+tray.rx+60<W-215-VR) return {x:W-215, y:Math.min(H-150, tray.y+tray.ry*.25)}; return {x:W-260, y:Math.min(H-170, tray.y+tray.ry+200)}; } // table spot clear of buttons and tray
 function showVessel(pi){ const h=vHome(); vessel={pi,x:h.x,y:h.y,held:null,tilt:0,acc:0,vxs:0,vys:0,pop:0,gid:(Date.now()+mixSeed++)&0x7fffffff,
@@ -1630,7 +1650,9 @@ function aimLocal(x,y,jit){ // world screen point straight below the lip -> body
 const DROP=70; function randLocal(){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.75;return {lu:LCX+Math.cos(a)*r*A0X,lv:LCY+Math.sin(a)*r*A0Y};}
 function overSlime(){const L=lipPos(); const q=worldToPlane(L.x,L.y+DROP); worldToLocal(q.u,q.v,_o2); return _o2.r<1.3;}
 function emit(n){ if(!vessel)return; const L=lipPos(); pourTarget(L.x,L.y+DROP);
-  for(let k=0;k<n&&mixins.length+falling.length<MIX_CAP;k++){ const t=freeSpot(vessel.auto>0?randLocal():aimLocal(L.x,L.y+DROP,150),vessel.pi,curSize); if(!t)continue;
+  for(let k=0;k<n;k++){ const t=freeSpot(vessel.auto>0?randLocal():aimLocal(L.x,L.y+DROP,150),vessel.pi,curSize);
+    if(!t){ const a0=aimLocal(L.x,L.y+DROP,150); localToWorld(a0.lu,a0.lv,_o3); const gp=planeToWorld(_o3.u,_o3.v,0), sx0=L.x+(Math.random()-.5)*70, z0=Math.max(80,gp.y-L.y), tf=Math.sqrt(2*z0/LG);
+      spawnLoose({pi:vessel.pi,ci:Math.floor(Math.random()*8),si:curSize,x:sx0,y:gp.y,hz:z0,vx:(gp.x-sx0)/tf+(Math.random()-.5)*120,vy:(Math.random()-.5)*50,gid:vessel.gid}); continue; }
     localToWorld(t.lu,t.lv,_o3); const e=planeToWorld(_o3.u,_o3.v,sampleBil(Hh,_o3.u,_o3.v));
     falling.push({pi:vessel.pi,ci:Math.floor(Math.random()*8),si:curSize,lu:t.lu,lv:t.lv,z:Math.random()*.6,rot:Math.random()*6.28,
       sx:L.x+(Math.random()-.5)*60,sy:L.y,ex:e.x,ey:e.y,t:0,dur:.38+Math.random()*.2,gid:vessel.gid,b:AB_}); } }
@@ -1679,12 +1701,12 @@ function drawVessel(){ const V=vessel; if(!V)return; const g=ctx, sc=.6+.4*V.pop
   g.fillStyle=ig; g.fill(); g.save(); g.clip();
   const ms=C/4.8*1.6*1.15; for(const it of V.inside){const sp=glossSp(V.pi,it.ci,Math.min(2,curSize),it.rot); g.save(); g.translate(Math.cos(it.a)*it.r*R*.74, -4+Math.sin(it.a)*it.r*R*.4+V.tilt*10); g.rotate(it.rot); g.scale(ms*.8,ms*.66); g.drawImage(sp.c,-sp.px,-sp.px); g.restore();}
   g.restore(); spec(g,-R*.45,-R*.3,R*.22,.7); g.restore();
-  // falling pieces
-  const ms2=C/4.8*1.6;
-  for(const f of falling){ const e={x:f.ex,y:f.ey}; const t=f.t;
-    const x=f.sx+(e.x-f.sx)*t, y=f.sy+(e.y-f.sy)*t*t; const sp=glossSp(f.pi,f.ci,f.si,f.rot); g.setTransform(ms2*(f.big||1),0,0,ms2*.9*(f.big||1),x,y); g.rotate(f.rot+t*2); g.drawImage(sp.c,-sp.px,-sp.px); }
   g.setTransform(1,0,0,1,0,0);
 }
+function drawFallingItems(){ const g=ctx, ms2=C/4.8*1.6;
+  for(const f of falling){ const t=f.t, x=f.sx+(f.ex-f.sx)*t, y=f.sy+(f.ey-f.sy)*t*t; const sp=glossSp(f.pi,f.ci,f.si,f.rot); g.globalAlpha=Math.min(1,.35+t*2.2);
+    g.setTransform(ms2*(f.big||1),0,0,ms2*.9*(f.big||1),x,y); g.rotate(f.rot+(f.big?Math.sin(t*5)*.08:t*2)); g.drawImage(sp.c,-sp.px,-sp.px); }
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; }
 const _o3={u:0,v:0,r:0};
 // suspended air bubbles inside clear / jelly
 const BUB=(()=>{const R0=rng0(31),a=[];for(let k=0;k<70;k++){const t=R0()*6.283,r=Math.sqrt(R0())*.82;a.push({u:LCX+Math.cos(t)*r*A0X,v:LCY+Math.sin(t)*r*A0Y,s:1.5+R0()*R0()*7,z:R0()});}return a;})();
@@ -1734,12 +1756,12 @@ function draw(dt){
     for(const b of pzBubbles){const k=b.t/b.life; if(k<.8){const r=b.r*(.6+.5*k); ctx.globalAlpha=.75*(1-k*.6); ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(b.x,b.y,r,0,7); ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fill(); ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(b.x-r*.35,b.y-r*.35,r*.22,0,7); ctx.fill();}
       else {const q=(k-.8)/.2, r=b.r*(1.1+q*.9); ctx.globalAlpha=.6*(1-q); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2; ctx.setLineDash([4,6]); ctx.beginPath(); ctx.arc(b.x,b.y,r,0,7); ctx.stroke(); ctx.setLineDash([]);}}
     ctx.restore(); }
-  if(!hideSlime&&!saveAnim)drawVessel();
+  if(!hideSlime&&!saveAnim){drawVessel();drawFallingItems();drawArmed();}
   if(saveAnim)drawSaveAnim();
   drawSparks(dt);
   if(window.__showTouches){ ctx.save(); for(const t of touches.values()){const th=!!t.air;ctx.beginPath();ctx.arc(t.x,t.y,th?36:30,0,7);ctx.fillStyle=th?'rgba(120,240,230,.30)':'rgba(255,255,255,.28)';ctx.fill();ctx.lineWidth=th?5:4;ctx.strokeStyle=th?'rgba(20,150,150,.9)':'rgba(120,60,160,.75)';ctx.stroke();}
     if(window.__label){ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(90,40,120,.85)';ctx.fillText(window.__label+(G.mode?'  ·  detected: '+G.mode:''),W/2,H-40);} ctx.restore(); }
-  if(window.__showFps){ctx.fillStyle='#000';ctx.font='30px sans-serif';ctx.fillText(fps.toFixed(0)+' fps  '+mixins.length+' m',W/2-200,40);}
+  if(window.__showFps){ctx.fillStyle='#000';ctx.font='30px sans-serif';ctx.fillText(fps.toFixed(0)+' fps  '+mixins.length+' m '+loose.length+' t',W/2-200,40);}
 }
 // ---------- jar ----------
 function drawJar(g,x,y,s,thumb,lidOff=0,num=null,fill=1){
@@ -1765,19 +1787,23 @@ function drawJar(g,x,y,s,thumb,lidOff=0,num=null,fill=1){
 const STORE_KEY=()=>'mermaid_slime_collection_v1_'+(window.SLIME_PROFILE||'default');
 let collection=loadCollection();
 function loadCollection(){try{const c=JSON.parse(localStorage.getItem(STORE_KEY())); if(Array.isArray(c)&&c.length>=20){let ch=0;for(const r of c)if(r&&TYPE_ALIAS[r.type]){r.type=TYPE_ALIAS[r.type];ch=1;} if(ch)try{localStorage.setItem(STORE_KEY(),JSON.stringify(c));}catch(e){} return c;}}catch(e){} return new Array(20).fill(null);}
-function persist(){try{localStorage.setItem(STORE_KEY(),JSON.stringify(collection));}catch(e){console.warn('save failed',e);}}
+function persist(){ try{localStorage.setItem(STORE_KEY(),JSON.stringify(collection));return;}catch(e){}
+  // quota: drop the table items of the oldest jars first, then retry (the slime and its decorations are always kept)
+  for(let i=0;i<collection.length;i++){ const r=collection[i]; if(r&&r.loose&&r.loose.length){ delete r.loose; try{localStorage.setItem(STORE_KEY(),JSON.stringify(collection));return;}catch(e){} } }
+  console.warn('save failed'); }
 // recipe v2: colour field downsampled to a fixed 60x40 grid in tray space + seeded scoops
 const PKW=60,PKH=40;
 function packColors(){let s='';for(let y=0;y<PKH;y++)for(let x=0;x<PKW;x++){const u=(x+.5)/PKW*GC,v=(y+.5)/PKH*GR; const r=sampleBil(CR,u,v)|0,g=sampleBil(CG,u,v)|0,b=sampleBil(CB,u,v)|0; s+=((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);}return s;}
 function unpackColorsInto(s){const n=PKW*PKH,A=new Float32Array(n),B=new Float32Array(n),Cc=new Float32Array(n);for(let i=0;i<n;i++){const k=parseInt(s.substr(i*6,6),16)||0;A[i]=k>>16;B[i]=(k>>8)&255;Cc[i]=k&255;}
   for(let v=0;v<GR;v++)for(let u=0;u<GC;u++){let x=(u+.5)/GC*PKW-.5,y=(v+.5)/GR*PKH-.5; x=Math.max(0,Math.min(PKW-1.001,x));y=Math.max(0,Math.min(PKH-1.001,y)); const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,j=y0*PKW+x0,i=v*GC+u;
     const L=(M)=>(M[j]*(1-fx)+M[j+1]*fx)*(1-fy)+(M[j+PKW]*(1-fx)+M[j+PKW+1]*fx)*fy; CR[i]=L(A);CG[i]=L(B);CB[i]=L(Cc);}}
-function recipe(){return {v:3,type:T.id,finish,colors:packColors(),scoops:[],pieces:mixins.map(m=>[m.pi,m.ci,m.si,+m.u.toFixed(1),+m.v.toFixed(1),+m.z.toFixed(2),+m.rot.toFixed(2)]),name:''};}
+function recipe(){return {v:3,type:T.id,finish,colors:packColors(),scoops:[],pieces:mixins.map(m=>[m.pi,m.ci,m.si,+m.u.toFixed(1),+m.v.toFixed(1),+m.z.toFixed(2),+m.rot.toFixed(2)]),loose:loose.map(m=>[m.pi,m.ci,m.si,+((m.x-tray.x)/tray.rx).toFixed(3),+((m.y-tray.y)/tray.ry).toFixed(3),+m.rot.toFixed(2)]),name:''};}
 const TYPE_ALIAS={cloud:'fluffy'}; // cloud slime was merged into fluffy
 function loadRecipe(r){ const tid=TYPE_ALIAS[r.type]||r.type; typeIdx=Math.max(0,TYPES.findIndex(t=>t.id===tid)); T=TYPES[typeIdx]; finish=r.finish||0; hideSlime=false; clearTransient(); freshBlobs();
   if(r.v>=2) buildBody(r.colors); else {buildBody(null);} firstColor=false; bbox();
   mixins=[]; scoops=[]; for(const sc of r.scoops||[]){const at=sc.at&&sc.at.u!=null?(()=>{const p=planeToWorld(sc.at.u*GC,sc.at.v*GR,sampleBil(Hh,sc.at.u*GC,sc.at.v*GR));return p;})():null; addScoop(sc.pi,sc.si,sc.qty,sc.seed,at,false); scoops.push(sc);}
   for(const q of r.pieces||[]) mixins.push({pi:q[0],ci:q[1],si:q[2],u:q[3],v:q[4],z:q[5],rot:q[6],gid:1,born:-9});
+  for(const q of r.loose||[]){ const it=spawnLoose({pi:q[0],ci:q[1],si:q[2],x:tray.x+q[3]*tray.rx,y:tray.y+q[4]*tray.ry,rot:q[5],gid:1,sl:1}); it.born=-9; }
   nCols=2; undoStack=[]; refreshUI(); }
 function captureThumb(){ renderSlime(); const r=slimeRectWorld(); const pad=30, w=r.x1-r.x0+pad*2, h=r.y1-r.y0+pad*2, sz=Math.max(w,h);
   const c=document.createElement('canvas'); c.width=c.height=220; const g=c.getContext('2d'); const k=220/sz, sx=(r.x0+r.x1)/2-sz/2, sy=(r.y0+r.y1)/2-sz/2;
@@ -1844,11 +1870,11 @@ function refreshUndoControl(){const b=document.getElementById('btnUndo');if(!b)r
 }
 
 function setType(i,record){if(LIFT&&LIFT.settled){LIFT=null;LAST=null;} if(i<0)i=0; if(record&&i===typeIdx)return; if(record)undoStack.push({t:'type',i:typeIdx}); typeIdx=i;T=TYPES[i];
-  forEachBlob(()=>{ if(firstColor)for(let k=0;k<NC;k++){CR[k]=T.col[0];CG[k]=T.col[1];CB[k]=T.col[2];} reshape(); }); bbox(); jig=.08; refreshUI(); if(record)sfx.typePick(i);}
+  forEachBlob(()=>{ if(firstColor)paintDefault(); reshape(); }); bbox(); jig=.08; refreshUI(); if(record)sfx.typePick(i);}
 function undo(){const u=undoStack.pop(); if(!u){jig=.06;return;}
   if(u.t==='col'){ applyColorUndo(u); }
-  else if(u.t==='mix'){ saveActive(); for(const b of blobs){b.mixins=b.mixins.filter(m=>m.gid!==u.gid);} mixins=AB_.mixins; falling=falling.filter(f=>f.gid!==u.gid); scoops=scoops.filter(s=>s.seed!==u.gid);}
-  else if(u.t==='type'){typeIdx=u.i;T=TYPES[u.i];forEachBlob(()=>reshape());bbox();}
+  else if(u.t==='mix'){ saveActive(); for(const b of blobs){b.mixins=b.mixins.filter(m=>m.gid!==u.gid);} mixins=AB_.mixins; falling=falling.filter(f=>f.gid!==u.gid); loose=loose.filter(f=>f.gid!==u.gid); scoops=scoops.filter(s=>s.seed!==u.gid);}
+  else if(u.t==='type'){typeIdx=u.i;T=TYPES[u.i];forEachBlob(()=>{ if(firstColor)paintDefault(); reshape(); });bbox();}
   else if(u.t==='blobs'){ undoBlobs(u); }
   else if(u.t==='squeeze'&&u.b&&!blobs.includes(u.b)){ } else if(u.t==='fin')finish=u.f; else if(u.t==='squeeze'){if(u.b&&u.b!==AB_){activate(u.b);} pzReset();CR.set(u.c.r);CG.set(u.c.g);CB.set(u.c.b);Qx.set(u.Qx);Qy.set(u.Qy);px.set(u.px);py.set(u.py);vx.fill(0);vy.fill(0);LD.set(u.LD);PZP.set(u.PZP);if(PZP.some(x=>x!==0))PZ.live=1;u.mix.forEach((q,k)=>{if(mixins[k]){mixins[k].u=q[0];mixins[k].v=q[1];mixins[k].rot=q[2];}});buildLUT();genWorld();}
   refreshUI(); sfx.undo();}
@@ -1925,7 +1951,7 @@ function coverage(){let a=0,f=0;for(let i=0;i<NC;i++){if(INS[i]){f++;if(Hh[i]>.3
 // Each blob is a full slime body (ring soft body + its own material atlas, dents and mix-ins). The active blob's
 // arrays are swapped into the body globals; other blobs keep slumping on their own and render back-to-front.
 let blobs=[], AB_=null, fingerT=-9;
-const MAXB=10, MINF=.05, MERGE_DUR={clear:.45,glossy:.55,jelly:.8,fluffy:.9,butter:1.6};
+const MAXB=10, MINF=.05, MERGE_DUR={clear:.45,glossy:.55,jelly:.8,fluffy:.9,butter:1.6,tough:2.4};
 const HhA=new Float32Array(NC);
 function saveActive(){ const b=AB_; if(!b)return; b.px=px;b.py=py;b.vx=vx;b.vy=vy;b.Qx=Qx;b.Qy=Qy;b.Bx=Bx;b.By=By;b.CR=CR;b.CG=CG;b.CB=CB;b.LD=LD;b.mixins=mixins;
   b.AREA0=AREA0;b.sagNow=sagNow;b.hs=hs;b.hv=hv;b.ang=ang;b.vcxP=vcxP;b.vcyP=vcyP;b.curArea=curArea;b.jig=jig;b.aBoost=aBoost;b.MRG=MRG; }
@@ -1964,9 +1990,10 @@ function checkMerges(){ if(blobs.length<2)return; saveActive();
   const touching=tNow-fingerT<.35;
   for(let i=0;i<blobs.length;i++)for(let j=i+1;j<blobs.length;j++){ const A=blobs[i],B=blobs[j],p=bb[i],q=bb[j];
     if(p[0]>q[1]+4||q[0]>p[1]+4||p[2]>q[3]+4||q[2]>p[3]+4)continue;
-    const g=ringGap(A,B); let act=false; if((A===AB_||B===AB_)&&touching&&g<1.2){ const O=A===AB_?B:A, ca=cent(AB_), co=cent(O); let dx=co[0]-ca[0],dy=co[1]-ca[1]; const dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
-      let ap=0; for(let k=0;k<NP;k++)ap+=AB_.vx[k]*dx+AB_.vy[k]*dy; ap/=NP; AB_.appr=(AB_.appr||0)*.7+ap*.3; act=g<-1.5||AB_.appr>6; }   // pushed / dragged into it (not just resting side by side)
-    if((act&&g<1.2)||((A.stack||B.stack)&&g<1.5)){ (window.__mergeWhy=window.__mergeWhy||[]).push({act,g:+g.toFixed(2),st:!!(A.stack||B.stack),t:+(tNow-fingerT).toFixed(2),fa:+A.f.toFixed(2),fb:+B.f.toFixed(2),ab:+AB_.f.toFixed(2),ca:cent(A).map(Math.round),cb:cent(B).map(Math.round),lift:!!LIFT}); mergeBlobs(A,B); return; }
+    const g=ringGap(A,B); let act=false; if((A===AB_||B===AB_)&&touching&&g<(T.id==='tough'?3.4:1.2)){ const O=A===AB_?B:A, ca=cent(AB_), co=cent(O); let dx=co[0]-ca[0],dy=co[1]-ca[1]; const dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
+      let ap=0; for(let k=0;k<NP;k++)ap+=AB_.vx[k]*dx+AB_.vy[k]*dy; ap/=NP; AB_.appr=(AB_.appr||0)*.7+ap*.3; act=g<-1.5||AB_.appr>6;
+      if(T.id==='tough'&&g<3.4){ if(!AB_.pushT0)AB_.pushT0=tNow; if(tNow-AB_.pushT0>.5&&AB_.appr>-1)act=true; } else AB_.pushT0=0; } else if(AB_)AB_.pushT0=0;   // pushed / dragged into it (not just resting side by side)
+    if((act&&g<(T.id==='tough'?3.4:1.2))||((A.stack||B.stack)&&g<1.5)){ (window.__mergeWhy=window.__mergeWhy||[]).push({act,g:+g.toFixed(2),st:!!(A.stack||B.stack),t:+(tNow-fingerT).toFixed(2),fa:+A.f.toFixed(2),fb:+B.f.toFixed(2),ab:+AB_.f.toFixed(2),ca:cent(A).map(Math.round),cb:cent(B).map(Math.round),lift:!!LIFT}); mergeBlobs(A,B); return; }
     if(g<3) separate(A,B,Math.min(1.5,3-g)*.4); } }
 function separate(A,B,amt){ const a=cent(A),b=cent(B); let dx=b[0]-a[0],dy=b[1]-a[1]; const d=Math.hypot(dx,dy)||1; dx/=d; dy/=d; const s=Math.min(3,amt)*.5, wa=B.f/(A.f+B.f), wb=1-wa;
   for(let k=0;k<NP;k++){A.px[k]-=dx*s*wa;A.py[k]-=dy*s*wa;B.px[k]+=dx*s*wb;B.py[k]+=dy*s*wb;} }
@@ -2018,7 +2045,7 @@ function tearStep(S,dt,held){
   if(!held)return; const a=touches.get(held.pin[0]),b=touches.get(held.pin[1]); if(!a||!b)return;
   const sp=Math.hypot(b.x-a.x,b.y-a.y); S.spH.push([S.t,sp]); while(S.spH.length&&S.t-S.spH[0][0]>.7)S.spH.shift();
   let mn=sp; for(const q of S.spH)mn=Math.min(mn,q[1]); const grow=sp-mn; S.maxGrow=Math.max(S.maxGrow||0,grow);
-  if(grow<W*.5)return; const P=held; if(P.mold||P.segs.length<4)return;
+  if(grow<W*(T.id==='tough'?.64:.5))return; const P=held; if(P.mold||P.segs.length<4)return;
   saveActive(); if(blobs.length-1+S.pieces.length+1>MAXB)return;
   const pv=pieceVol(P), tot=S.Vsum0||S.pieces.reduce((s2,q)=>s2+pieceVol(q),0); let acc=P.wad[0], best=-1, bw=1e9, accB=0;
   for(let i=0;i<P.segs.length;i++){ const sg=P.segs[i], mid=(acc+sg.V*.5)/pv; if(i>=1&&i<=P.segs.length-2&&mid>.3&&mid<.7){const th=sg.V/Math.max(1,sg.L); if(th<bw){bw=th;best=i;accB=acc;}} acc+=sg.V; }
@@ -2072,15 +2099,26 @@ function finishSplit(S){ const src=S.src, kids=S.children||[]; saveActive(); LIF
   for(const t of touches.values()){t.lift=0;t.pins=null;t.on=false;}
   G.ids='';G.n2=0;G.stretch=G.squish=G.press=0; pzReset(); buildLUT(); bbox(); genWorld(); }
 // ---- render every table blob back to front ----
+const POOL=[]; // per-blob slime canvases: slot 0 is the main one, the others are created on demand and freed when blobs merge
+function useSlot(i,base){ if(i===0){fcv=base.fcv;fctx=base.fctx;rcv=base.rcv;rctx=base.rctx;return;}
+  let q=POOL[i]; if(!q||q.fcv.width!==OW||q.fcv.height!==OH){ if(q){q.fcv.width=q.fcv.height=0;if(q.rcv)q.rcv.width=q.rcv.height=0;} const c=document.createElement('canvas'); c.width=OW; c.height=OH; q=POOL[i]={fcv:c,fctx:c.getContext('2d'),rcv:null,rctx:null}; }
+  fcv=q.fcv;fctx=q.fctx;rcv=q.rcv;rctx=q.rctx; }
 function drawBlobs(dt){ saveActive(); const list=blobs.filter(b=>!(LIFT&&b===AB_)).map(b=>[b,cent(b)[1]]).sort((a,b)=>a[1]-b[1]); let sv=null;
-  for(const [b] of list){ if(b===AB_){ drawBlobBody(dt,true); HhA.set(Hh); sv=[slimeTopY,slimeBot]; } else withBlob(b,()=>drawBlobBody(dt,false)); }
+  const base={fcv,fctx,rcv,rctx}; let slot=0, li=0; const LS=loose.length?loose.sort((a,b)=>a.y-b.y):null;
+  for(const [b,cy] of list){ if(LS)while(li<LS.length&&(LS[li].y-oyB)/(C*P)<cy)drawLooseItem(ctx,LS[li++]);
+    useSlot(slot,base);
+    if(b===AB_){ drawBlobBody(dt,true); HhA.set(Hh); sv=[slimeTopY,slimeBot]; } else withBlob(b,()=>drawBlobBody(dt,false));
+    if(slot===0){base.rcv=rcv;base.rctx=rctx;} else {POOL[slot].rcv=rcv;POOL[slot].rctx=rctx;} slot++; }
+  fcv=base.fcv;fctx=base.fctx;rcv=base.rcv;rctx=base.rctx;
+  while(POOL.length>Math.max(1,slot)){ const q=POOL.pop(); if(q){q.fcv.width=q.fcv.height=0; if(q.rcv)q.rcv.width=q.rcv.height=0;} }
+  if(LS)while(li<LS.length)drawLooseItem(ctx,LS[li++]);
   if(sv){Hh.set(HhA); slimeTopY=sv[0]; slimeBot=sv[1];} buildLUT(); bbox(); }
 function drawBlobBody(dt,act){ renderSlime(); const r=slimeRectWorld();
   const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(110,60,130,.30)');g.addColorStop(.7,'rgba(110,60,130,.12)');g.addColorStop(1,'rgba(110,60,130,0)');
   ctx.save();ctx.translate((r.x0+r.x1)/2,r.y1-(r.y1-r.y0)*.42);ctx.scale((r.x1-r.x0)/2+50*BSZ,(r.y1-r.y0)*.62+30*BSZ);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,7);ctx.fill();ctx.restore();
   ctx.imageSmoothingEnabled=true; const tl=fieldToWorld(0,0); drawRefraction(tl); ctx.drawImage(fcv,tl.x,tl.y,OW*C/SS,OH*C/SS);
   drawBubbles(); drawMixins(ctx,{k:1,x:0,y:0}); if(act)drawRipples(dt); }
-function clearTransient(){ touches.clear(); falling.length=0; sparks.length=0; ripples.length=0; pzReset(); PZTMP.fill(0);
+function clearTransient(){ touches.clear(); falling.length=0; loose.length=0; armed=null; sparks.length=0; ripples.length=0; pzReset(); PZTMP.fill(0);
   Object.assign(G,{n2:0,ids:'',d0:1,ratio:1,stretch:0,squish:0,press:0,spread:0,slip:0,wind:0,twisting:0,mode:'',big:0,windW:0}); RMAX=RMAX0; RMIN=RMIN0; intensity=0;
   for(const a of tmpA)a.fill(0); Hh.fill(0); Hs.fill(0); Hb.fill(0); WR.fill(0); WG.fill(0); WB.fill(0); if(AB)AB.fill(0); if(img)img.data.fill(0); if(fctx)fctx.clearRect(0,0,OW,OH);
   liftSurface=null; LIFT=null; LAST=null; fingerT=-9; }
@@ -2097,13 +2135,77 @@ function freeSpot(t,pi,si){ if(!t)return null; if(sampleBil(LH,t.lu,t.lv)>6&&mix
   return null; }
 function pourTarget(x,y){ if(LIFT||[...touches.values()].some(t=>t.on||t.push))return; const q=worldToPlane(x,y); const b=pickBlob(q.u,q.v); if(b&&b!==AB_){activate(b);genWorld();} }
 function landFalling(f){ const b=f.b; if(!b||!blobs.includes(b))return;
-  const run=()=>{ let u=f.lu,v=f.lv; if(!mixFree(u,v,f.pi,f.si,null)){const s=freeSpot({lu:u,lv:v},f.pi,f.si); if(!s)return; u=s.lu;v=s.lv;}
+  const run=()=>{ let u=f.lu,v=f.lv; if(!mixFree(u,v,f.pi,f.si,null)){const s=freeSpot({lu:u,lv:v},f.pi,f.si); if(!s){ localToWorld(u,v,_o3); const gp=planeToWorld(_o3.u,_o3.v,0); spawnLoose({pi:f.pi,ci:f.ci,si:f.si,x:gp.x,y:gp.y,hz:18,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*30,rot:f.rot,gid:f.gid,big:f.big||0}); return; } u=s.lu;v=s.lv;}
     mixins.push({pi:f.pi,ci:f.ci,si:f.si,u,v,z:f.z,rot:f.rot,gid:f.gid,born:tNow}); dent(u,v,4+f.si*2,1.5+f.si,1/30); hv-=.012*(1+f.si); };
   if(b===AB_)run(); else withBlob(b,run); }
 function pressMixins(lu,lv,rad,depth,rate){ const k=Math.max(.3,mixK());
-  for(const m of mixins){ if(tNow-m.born<.4||tNow-(m.sm||-9)<.3)continue; const dx=m.u-lu,dy=m.v-lv,d=Math.hypot(dx,dy), rr=rad+mixRad(m.pi,m.si)/k*.6; if(d>=rr)continue;
-    const q=1-d/rr, zt=Math.min(.95,(.12+depth/22)*Math.sqrt(q)); if(m.z<zt)m.z+=(zt-m.z)*Math.min(1,rate*1.2);   // pushed INTO the slime (depth z), carried with the material
-    if(d>.01){m.u+=dx/d*.03*rate;m.v+=dy/d*.03*rate;} } }
+  for(const m of mixins){ if(tNow-m.born<.4||tNow-(m.sm||-9)<.3)continue; const big=m.si>=3, vr=mixRad(m.pi,m.si)*(big?2.1:1.9)/k;   // hit area = the DRAWN sprite, not the tight spacing radius
+    const dx=m.u-lu,dy=m.v-lv,d=Math.hypot(dx,dy), rr=rad+vr; if(d>=rr)continue;
+    const q=1-d/rr, zt=Math.min(.95,(.14+depth/(big?11:22))*Math.pow(q,big?.22:.5)), rt=Math.min(1,rate*(big?2.4:1.2));
+    if(m.z<zt)m.z+=(zt-m.z)*rt;                                                // pushed INTO the slime (depth z), carried with the material
+    if(!big&&d>.01){m.u+=dx/d*.03*rate;m.v+=dy/d*.03*rate;} } }
+// ---------- loose items on the table: gravity, bounce, roll, friction, item-item collisions, sleeping bodies ----------
+const LG=2600, Y_SQ=.8, FING_R=38; let looseSeq=0, looseRR=0, looseSnd=-9, looseHash=new Map();
+function looseR(pi,si){ return Math.max(7,mixRad(pi,si)*1.9); }
+function tableBox(){ return {x0:Math.max(310,tray.x-tray.rx*1.18),x1:Math.min(W-310,tray.x+tray.rx*1.18),y0:tray.y-tray.ry*.8,y1:Math.min(tray.y+tray.ry*1.5,H-60)}; }
+function spawnLoose(o){ const it=Object.assign({ci:0,rot:Math.random()*6.283,vx:0,vy:0,vz:0,hz:0,wr:0,gid:0,sl:0,still:0,big:0,ad:0,gentle:0,sp:null,lb:-1},o);
+  it.r=looseR(it.pi,it.si); it.id=++looseSeq; it.z=Math.random()*.6; it.born=tNow; loose.push(it); return it; }
+function looseBounds(it){ const B=tableBox(), r=it.r*.55; let hit=0;
+  if(it.x<B.x0+r){it.x=B.x0+r;if(it.vx<0){it.vx*=-.35;hit=1;}} else if(it.x>B.x1-r){it.x=B.x1-r;if(it.vx>0){it.vx*=-.35;hit=1;}}
+  if(it.y<B.y0+r*.5){it.y=B.y0+r*.5;if(it.vy<0){it.vy*=-.35;hit=1;}} else if(it.y>B.y1-r*.3){it.y=B.y1-r*.3;if(it.vy>0){it.vy*=-.35;hit=1;}}
+  if(it.x<420&&it.y<420){ it.y=420; if(it.vy<0)it.vy=0; } return hit; }
+function looseFootprint(it){ return {u:(it.x-ox)/C-.5, v:(it.y-oyB)/(C*P)}; }
+function adoptLoose(it,b,u,v){ let ok=false;
+  withBlob(b,()=>{ buildLUT(); bbox(); worldToLocal(u,v,_o2); const lu=_o2.u, lv=_o2.v; if(_o2.r>.9||sampleBil(LH,lu,lv)<6)return; if(!mixFree(lu,lv,it.pi,it.si,null))return;
+    mixins.push({pi:it.pi,ci:it.ci,si:it.si,u:lu,v:lv,z:Math.min(.25,it.z*.4),rot:it.rot,gid:it.gid,born:tNow}); dent(lu,lv,3+it.si*2,1+it.si,1/30); hv-=.01*(1+it.si); ok=true; });
+  return ok; }
+function stepLoose(dt){ const n=loose.length; if(!n)return; dt=Math.min(dt,1/30);
+  const fing=[]; for(const t of touches.values()){ if(t.on&&!t.push)continue; const vx=t.lx==null?0:(t.x-t.lx)/dt, vy=t.ly==null?0:(t.y-t.ly)/dt; t.lx=t.x; t.ly=t.y; t.fvx=(t.fvx||0)*.55+vx*.45; t.fvy=(t.fvy||0)*.55+vy*.45; fing.push(t); }
+  let awake=0; for(let i=0;i<n;i++)if(!loose[i].sl)awake++;
+  if(!awake&&!fing.length){ // everything asleep: only spot-check a few for a blob dragged over them
+    for(let q=0;q<5&&blobs.length;q++){ const it=loose[(looseRR++)%n]; if(blobCheck(it,dt))wakeLoose(it); } return; }
+  // spatial hash (cell 130px)
+  const CS=130; looseHash.clear(); for(let i=0;i<n;i++){ const it=loose[i]; const key=((it.x/CS)|0)*4096+((it.y/CS)|0); let a=looseHash.get(key); if(!a){a=[];looseHash.set(key,a);} a.push(it); }
+  for(let i=0;i<n;i++){ const it=loose[i]; 
+    for(const t of fing){ const dx=it.x-t.x, dy=(it.y-(t.y+6))/Y_SQ, d=Math.hypot(dx,dy), need=it.r*.8+FING_R; if(d<need&&it.hz<it.r*1.5){ const nx=dx/(d||1), ny=dy/(d||1); it.x=t.x+nx*need; it.y=t.y+6+ny*need*Y_SQ;
+        const fvn=(t.fvx||0)*nx+((t.fvy||0)/Y_SQ)*ny, vn=it.vx*nx+(it.vy/Y_SQ)*ny; if(fvn>vn){ const dv=(fvn-vn)*1.05; it.vx+=nx*dv; it.vy+=ny*dv*Y_SQ; } it.sl=0; it.still=0; it.aw=0; } }
+    if(it.sl)continue; it.aw=(it.aw||0)+dt;
+    // vertical: gravity, bounce
+    if(it.hz>0||it.vz!==0){ it.vz-=LG*dt; if(it.vz<-1050)it.vz=-1050; it.hz+=it.vz*dt;
+      if(it.hz<=0){ it.hz=0; const imp=-it.vz; if(imp>150){ it.vz=imp*(it.gentle||it.big?.22:.4); it.vx*=.82; it.vy*=.82; if(imp>330&&tNow-looseSnd>.09){looseSnd=tNow; sfx.rattle(1,it.pi);} } else it.vz=0; } }
+    const ground=it.hz<=1;
+    if(ground){ let sp=Math.hypot(it.vx,it.vy); if(sp>0){ const dec=(95+it.r*.35)*dt, k=Math.exp(-2.4*dt); sp=Math.max(0,sp*k-dec)/ (sp||1); it.vx*=sp; it.vy*=sp; } }
+    it.x+=it.vx*dt; it.y+=it.vy*dt; it.rot+=it.vx/Math.max(18,it.r)*dt*(it.big?.2:.9);
+    // collisions (sq-space so the squashed table plane keeps round items round)
+    const cx0=(it.x/CS)|0, cy0=(it.y/CS)|0;
+    for(let gx=cx0-1;gx<=cx0+1;gx++)for(let gy=cy0-1;gy<=cy0+1;gy++){ const cell=looseHash.get(gx*4096+gy); if(!cell)continue;
+      for(const o of cell){ if(o===it)continue; if(!o.sl&&o.id<it.id)continue; if(it.hz>it.r*1.2||o.hz>o.r*1.2)continue;
+        let dx=o.x-it.x, dy=(o.y-it.y)/Y_SQ; const d2=dx*dx+dy*dy, need=(it.r+o.r)*.92; if(d2>=need*need)continue; const d=Math.sqrt(d2)||.01; if(d<.02){dx=Math.cos(it.id);dy=Math.sin(it.id);} const nx=dx/d, ny=dy/d, pen=need-d;
+        const rv=((o.vx-it.vx)*nx+((o.vy-it.vy)/Y_SQ)*ny); let imI=1/(it.r*it.r), imO=1/(o.r*o.r);
+        if(o.sl){ if(-rv>40||pen>need*.25){o.sl=0;o.still=0;o.aw=0;} else imO=0; }
+        const sI=imI/(imI+imO||1), sO=1-sI; it.x-=nx*pen*sI*.6; it.y-=ny*pen*sI*.6*Y_SQ; if(imO){o.x+=nx*pen*sO*.6; o.y+=ny*pen*sO*.6*Y_SQ;}
+        if(rv<0){ const j=-(1+.32)*rv/((imI+imO)||1); it.vx-=nx*j*imI; it.vy-=ny*j*imI*Y_SQ; if(imO){o.vx+=nx*j*imO; o.vy+=ny*j*imO*Y_SQ;} if(-rv>420&&tNow-looseSnd>.09){looseSnd=tNow; sfx.rattle(1,it.pi);} } } }
+    looseBounds(it);
+    // slime footprint: a free spot takes the item, otherwise the dome sheds it
+    if(ground&&blobCheck(it,dt)){}
+    const sp2=Math.hypot(it.vx,it.vy); if(ground&&(sp2<22||(it.aw>2.2&&sp2<110))){ it.still+=dt; if(it.still>.3||it.aw>4.5){ it.sl=1; it.vx=it.vy=0; } } else it.still=0; }
+  // adopted items were removed by blobCheck (ad flag): compact
+  for(let i=loose.length-1;i>=0;i--)if(loose[i].ad)loose.splice(i,1);
+  for(let q=0;q<4&&blobs.length;q++){ const it=loose[(looseRR++)%Math.max(1,loose.length)]; if(it&&it.sl&&blobCheck(it,dt))wakeLoose(it); } }
+function wakeLoose(it){ it.sl=0; it.still=0; it.aw=0; }
+// returns true if the item sits inside a blob's footprint (adopts it when there is room, otherwise slides it off)
+function blobCheck(it,dt){ if(it.hz>6)return false; const f=looseFootprint(it);
+  for(const b of blobs){ const d=polyDist(b,f.u,f.v); if(d>-1.5)continue;
+    if(tNow-(it.tryT||-9)>.18){ it.tryT=tNow; if(adoptLoose(it,b,f.u,f.v)){ it.ad=1; return false; } }
+    const c=cent(b); let dx=(f.u-c[0])*C, dy=(f.v-c[1])*C*P; const l=Math.hypot(dx,dy/Y_SQ)||1; it.vx+=dx/l*1250*dt; it.vy+=dy/l*1250*dt*.8; if(it.sl){it.sl=0;it.aw=0;} it.still=0; return true; }
+  return false; }
+function drawLooseItem(g,it){ const ms=C/4.8*1.6, age=Math.min(1,(tNow-it.born)*3+.45), sc=ms*(it.gentle?.55+.45*Math.min(1,(tNow-it.born)*3):age), rad=it.r*1.15;
+  g.setTransform(1,0,0,1,0,0); if(!it.sl||loose.length<450){ g.globalAlpha=Math.max(.1,.45/(1+it.hz/130)); g.drawImage(shadowSprite(),it.x-rad*.95,it.y-rad*.34,rad*1.9,rad*.8); }
+  const Y=it.y-it.r*.55-it.hz, kind=MIX[it.pi].kind;
+  if(FLATK.has(kind)){ drawDecor(g,it,it.x,Y,sc,1,1,0,0,0,false); }
+  else { const photo=kind==='photo', rot=photo?(it.rot-3.14)*.12:it.rot, lb=photo?0:((Math.round(-rot/(Math.PI/4))%8)+8)%8; if(!it.sp||it.lb!==lb){it.sp=sprite3(it.pi,it.ci,it.si,lb);it.lb=lb;}
+    g.globalAlpha=1; g.setTransform(sc,0,0,sc*.82,it.x,Y); g.rotate(rot); g.drawImage(it.sp.c,-it.sp.px,-it.sp.px); }
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; }
 function relaxMixins(iter){ const k=Math.max(.3,mixK()), n=mixins.length; if(n<2)return;
   for(let it=0;it<iter;it++){ let moved=0;
     for(let i=0;i<n;i++){const a=mixins[i], ra=mixRad(a.pi,a.si); for(let j=i+1;j<n;j++){const b=mixins[j], rb=mixRad(b.pi,b.si), need=2*(ra+rb)/k*.92; let dx=b.u-a.u,dy=b.v-a.v; const d2=dx*dx+dy*dy; if(d2>=need*need)continue;
@@ -2115,15 +2217,32 @@ function mixSpacingReport(){ saveActive(); let minR=1e9,pairs=0,overlap=0,n=0; f
     for(let i=0;i<mixins.length;i++)for(let j=i+1;j<mixins.length;j++){const a=mixins[i],c=mixins[j], d=Math.hypot(a.u-c.u,a.v-c.v)*k, rr=mixRad(a.pi,a.si)+mixRad(c.pi,c.si); const r=d/rr; pairs++; if(r<minR)minR=r; if(r<1)overlap++;} }); }
   return {n,pairs,minRatio:pairs?minR:null,overlap}; }
 // ---- special charms: their own menu, large only, one big charm at a time ----
-function dropCharm(pi){ if(pi<0||LIFT||falling.some(f=>f.big))return false; const si=3; let t=null;
-  for(let k=0;k<120&&!t;k++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.6, u=LCX+Math.cos(a)*r*A0X, v=LCY+Math.sin(a)*r*A0Y; if(sampleBil(LH,u,v)>8&&mixFree(u,v,pi,si,null))t={lu:u,lv:v};}
-  if(!t){jig=.08; return false;} localToWorld(t.lu,t.lv,_o3); const e=planeToWorld(_o3.u,_o3.v,sampleBil(Hh,_o3.u,_o3.v)); const gid=(Date.now()+mixSeed++)&0x7fffffff;
-  falling.push({pi,ci:0,si,lu:t.lu,lv:t.lv,z:.12,rot:(Math.random()-.5)*.8+3.14,sx:e.x,sy:e.y-560,ex:e.x,ey:e.y,t:0,dur:.6,gid,b:AB_,big:1});
+function armCharm(pi){ armed={pi,held:null,x:tray.x,y:tray.y-60,ox:0,oy:0,t:0,since:tNow}; sfx.rattle(1,pi); }
+function armedDown(e,p){ armed.held=e.pointerId; armed.x=p.x; armed.y=p.y; armed.sx=p.x; armed.sy=p.y; armed.moved=0; }
+function armedMove(p){ armed.x=p.x; armed.y=p.y; armed.moved=Math.max(armed.moved,Math.hypot(p.x-armed.sx,p.y-armed.sy)); }
+function armedUp(e){ if(!armed||armed.held!==e.pointerId)return; if(e.type==='pointercancel'){armed.held=null;return;} const a=armed; armed=null; placeCharm(a.pi,a.x,a.y); pulse('btnCharm'); }
+// one charm, anywhere: a spot on the slime takes it exactly (neighbours shuffle aside); a miss lets it fall onto the table and roll
+function placeCharm(pi,x,y){ if(pi<0)return false; const si=3, gid=(Date.now()+mixSeed++)&0x7fffffff; let done=false;
+  if(!LIFT){ let q=worldToPlane(x,y); const bl=pickBlob(q.u,q.v); if(bl){ if(bl!==AB_){activate(bl);genWorld();} q=worldToPlane(x,y); worldToLocal(q.u,q.v,_o2);
+      let lu=_o2.u, lv=_o2.v; if(_o2.r<.93&&sampleBil(LH,lu,lv)>6){ const k=Math.max(.3,mixK()), R=mixRad(pi,si);
+        for(const m of mixins){ if(m.si>=3)continue; const need=2*(R+mixRad(m.pi,m.si))/k*.99, dx=m.u-lu,dy=m.v-lv,d=Math.hypot(dx,dy); if(d<need){ const ux=d>.01?dx/d:Math.cos(m.rot), uy=d>.01?dy/d:Math.sin(m.rot); m.u=lu+ux*need; m.v=lv+uy*need; m.z=Math.min(m.z,.3);} }
+        let t={lu,lv}; if(mixins.some(m=>{const need=2*(R+mixRad(m.pi,m.si))/k, dx=m.u-lu,dy=m.v-lv; return dx*dx+dy*dy<need*need*.9;})){ t=freeSpot(t,pi,si); if(t&&Math.hypot(t.lu-lu,t.lv-lv)*k>170)t=null; }
+        if(t){ localToWorld(t.lu,t.lv,_o3); const e=planeToWorld(_o3.u,_o3.v,sampleBil(Hh,_o3.u,_o3.v));
+          falling.push({pi,ci:0,si,lu:t.lu,lv:t.lv,z:.1,rot:(Math.random()-.5)*.6+3.14,sx:e.x,sy:e.y-520,ex:e.x,ey:e.y,t:0,dur:.62,gid,b:AB_,big:1}); done=true; } } } }
+  if(!done){ const B=tableBox(), px_=Math.max(B.x0+60,Math.min(B.x1-60,x)), py_=Math.max(B.y0,Math.min(B.y1,y)); spawnLoose({pi,ci:0,si,x:px_,y:py_,hz:430,vx:0,vy:0,rot:(Math.random()-.5)*.6+3.14,gid,big:1,gentle:1}); }
   undoStack.push({t:'mix',gid}); sfx.rattle(1,pi); return true; }
-function openCharms(){ const s=sheet('mixsheet'); s.p.classList.add('charmsheet'); const grid=document.createElement('div'); grid.className='mixgrid charmgrid'; grid.id='charmgrid'; s.body.appendChild(grid);
+function drawArmed(){ if(!armed)return; const a=armed, g=ctx, ms=C/4.8*1.6, sp=sprite3(a.pi,0,3,0); a.t+=1/60;
+  const hx=a.held!=null?a.x:tray.x, hy=a.held!=null?a.y-70:tray.y-170+Math.sin(a.t*3)*10;
+  g.save(); g.setTransform(1,0,0,1,0,0);
+  const tx=a.held!=null?a.x:tray.x, ty=a.held!=null?a.y:tray.y-40, pr=.5+.5*Math.sin(a.t*4);
+  g.globalAlpha=.55+.3*pr; g.lineWidth=6; g.strokeStyle='#fff'; g.setLineDash([16,14]); g.beginPath(); g.ellipse(tx,ty,70+10*pr,38+5*pr,0,0,7); g.stroke(); g.setLineDash([]);
+  g.globalAlpha=.30; g.fillStyle='rgba(120,70,150,1)'; g.beginPath(); g.ellipse(tx,ty+8,60,26,0,0,7); g.fill();
+  g.globalAlpha=a.held!=null?.95:.8; g.setTransform(ms*(1+.04*pr),0,0,ms*.9*(1+.04*pr),hx,hy); g.drawImage(sp.c,-sp.px,-sp.px);
+  g.restore(); g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; if(a.held==null&&tNow-a.since>40)armed=null; }
+function openCharms(){ armed=null; const s=sheet('mixsheet'); s.p.classList.add('charmsheet'); const grid=document.createElement('div'); grid.className='mixgrid charmgrid'; grid.id='charmgrid'; s.body.appendChild(grid);
   MIX.forEach((m,pi)=>{ if(m.kind!=='photo')return; const b=document.createElement('div'); b.className='mixcell'; const c=document.createElement('canvas'); c.width=c.height=170; const g=c.getContext('2d');
     g.translate(85,85); const sp=sprite3(pi,0,3,0); g.scale(72/sp.px,72/sp.px); g.drawImage(sp.c,-sp.px,-sp.px); b.appendChild(c); grid.appendChild(b); b.id='charm_'+m.id;
-    b.addEventListener('pointerup',e=>{e.stopPropagation(); sfx.init(); closeOv(); if(dropCharm(pi))pulse('btnCharm'); guideDone(2);}); });
+    b.addEventListener('pointerup',e=>{e.stopPropagation(); sfx.init(); closeOv(); armCharm(pi); pulse('btnCharm'); guideDone(2);}); });
   s.row.appendChild($('sheetOk')); }
 function drawCharmIcon(){ const c=$('charmIcon'); if(!c||!c.getContext)return; const g=c.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,160,160); g.save(); g.translate(80,78);
   for(let i=0;i<=12;i++){const a=Math.PI*(1.1+i/12*.8), x=Math.cos(a)*50, y=6+Math.sin(a)*44; g.save(); g.translate(x,y); g.scale(.2,.2); drawMix(g,'pearl','#fff8f2'); g.restore();}
@@ -2172,7 +2291,7 @@ window.SlimeStudio={exit(){try{parent.postMessage({type:'slime-studio-exit'},'*'
     return {cx,cy,hs,mixins:mixins.length,fps,coverage:coverage(),vol,maxH:mx,rect:r,tray,type:T.id,W,H,SCALE,C,ox,oyB,P,KH,GC,GR};},
   _blobs:()=>{saveActive();return blobs.map(b=>{let u=0,v=0;for(let k=0;k<NP;k++){u+=b.px[k];v+=b.py[k];}return {f:b.f,sz:b.sz,cu:u/NP,cv:v/NP,mix:b.mixins.length,act:b===AB_,area:Math.abs(polyArea(b.px,b.py)),A0:b.AREA0,mrg:!!b.MRG,ring:[Array.from(b.px),Array.from(b.py)],mz:b.mixins.map(m=>[m.u,m.v,m.z,m.pi,m.si,m.gid])};});}, _blobVol:()=>blobVolumes(), _tearInfo:()=>LIFT&&{torn:!!LIFT.torn,neck:!!LIFT.neck,n:LIFT.pieces.length,maxGrow:LIFT.maxGrow||0}, _activate:(i)=>{activate(blobs[i]);genWorld();}, _mixSpacing:()=>mixSpacingReport(), dropCharm:(id)=>dropCharm(MIX.findIndex(m=>m.id===id)), openCharms:()=>openCharms(), _W:()=>W,
   heightAt:(x,y)=>{const q=worldToPlane(x,y);return sampleBil(Hh,q.u,q.v);},
-  setType:i=>setType(i,true),addColor:h=>addColor(hexRGB(h)),undo,packColors,_undoStack:()=>undoStack.map(u=>u.t),addScoop:(id,si,q)=>addScoop(MIX.findIndex(m=>m.id===id),si,q,(Date.now()+mixSeed++)&0x7fffffff,null),setFinish:f=>{finish=f;},rainbow,MIX,TYPES,cottonCandy,showVessel:id=>showVessel(MIX.findIndex(m=>m.id===id)),_vessel:()=>vessel&&{x:vessel.x,y:vessel.y,tilt:vessel.tilt,home:vHome()},_falling:()=>falling.length,_lift:()=>LIFT&&{n:LIFT.pieces.length,nodes:LIFT.pieces.map(P=>P.nodes.length),rel:LIFT.rel,span:Math.max(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.x)))-Math.min(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.x))),low:Math.max(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.y))),yF:LIFT.yF},_tch:()=>Array.from(touches.values()).map(t=>({on:t.on,cu:t.cu,cv:t.cv,np:t.pins?t.pins.length:-1,w:t.pins?t.pins.reduce((a,p)=>a+p[3],0):0,curl:t.curl,rep:t.repin})),_ring:()=>({bad:ringBad,wall:hitWall,px:Array.from(px),py:Array.from(py)}),_pieces:()=>mixins.map(m=>{localToWorld(m.u,m.v,_o3);return {u:_o3.u,v:_o3.v,h:sampleBil(Hh,_o3.u,_o3.v),lh:sampleBil(LH,m.u,m.v)};})};
+  setType:i=>setType(i,true),addColor:h=>addColor(hexRGB(h)),undo,packColors,_undoStack:()=>undoStack.map(u=>u.t),_loose:()=>loose,_armed:()=>armed,_pool:()=>POOL.length,_tableBox:()=>tableBox(),_press:(lu,lv,r,d,rt)=>pressMixins(lu,lv,r,d,rt),placeCharm:(id,x,y)=>placeCharm(MIX.findIndex(m=>m.id===id),x,y),armCharm:id=>armCharm(MIX.findIndex(m=>m.id===id)),spawnLoose:(id,si,x,y,hz)=>spawnLoose({pi:MIX.findIndex(m=>m.id===id),si,x,y,hz:hz||0,gid:7}),addScoop:(id,si,q)=>addScoop(MIX.findIndex(m=>m.id===id),si,q,(Date.now()+mixSeed++)&0x7fffffff,null),setFinish:f=>{finish=f;},rainbow,MIX,TYPES,cottonCandy,showVessel:id=>showVessel(MIX.findIndex(m=>m.id===id)),_vessel:()=>vessel&&{x:vessel.x,y:vessel.y,tilt:vessel.tilt,home:vHome()},_falling:()=>falling.length,_lift:()=>LIFT&&{n:LIFT.pieces.length,nodes:LIFT.pieces.map(P=>P.nodes.length),rel:LIFT.rel,span:Math.max(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.x)))-Math.min(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.x))),low:Math.max(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.y))),yF:LIFT.yF},_tch:()=>Array.from(touches.values()).map(t=>({on:t.on,cu:t.cu,cv:t.cv,np:t.pins?t.pins.length:-1,w:t.pins?t.pins.reduce((a,p)=>a+p[3],0):0,curl:t.curl,rep:t.repin})),_ring:()=>({bad:ringBad,wall:hitWall,px:Array.from(px),py:Array.from(py)}),_pieces:()=>mixins.map(m=>{localToWorld(m.u,m.v,_o3);return {u:_o3.u,v:_o3.v,h:sampleBil(Hh,_o3.u,_o3.v),lh:sampleBil(LH,m.u,m.v)};})};
 window.addEventListener('resize',()=>{layout(); bbox(); fitLeft(); showGuide();});
 layout(); freshBlobs(); buildBody(null); fitLeft(); drawCharmIcon(); bbox(); refreshUI(); showGuide(); requestAnimationFrame(frame);
 </script>
