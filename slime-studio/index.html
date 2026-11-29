@@ -1408,7 +1408,7 @@ function makeSlimeAudio(opts){
     jelly:{wet:.55,bub:.3,bf:.7,lp:3400,crack:.3,airy:0,wob:1,thick:.85,click:.1},
     butter:{wet:0,bub:0,bf:.6,lp:850,crack:0,airy:0,wob:0,thick:1,click:0},
     tough:{wet:.05,bub:0,bf:.5,lp:1350,crack:0,airy:0,wob:0,thick:1.3,click:0,squeak:1}};
-  const prof=t=>PROF[t]||PROF.jelly;
+  const typ=t=>t==='tough'?'butter':t; const prof=t=>PROF[typ(t)]||PROF.jelly;
   // ---- graph: grains -> slimeLP (type colour) -> slimeBus -> master -> limiter -> out ; ui -> uiBus -> master
   const out=ac.createGain(); out.gain.value=.9;
   const lim=ac.createDynamicsCompressor(); lim.threshold.value=-12; lim.knee.value=6; lim.ratio.value=12; lim.attack.value=.002; lim.release.value=.18;
@@ -1457,31 +1457,28 @@ function makeSlimeAudio(opts){
   const api={
     ctx:ac,
     setMuted(m){glide(master.gain,m?0:1,clock(),.03);},
-    touch(type,pr){squelch(type,.22+.4*(pr||0));},                     // finger lands on the slime
-    press(type,pr){squelch(type,.35+.65*(pr||0));},                    // pressing harder: louder, wetter
-    poke(type,pr){const P=prof(type),t=clock(); squelch(type,.3+.35*(pr||0),t); if(type!=='butter'&&type!=='tough')bubble(t+.05,rr(380,520)*P.bf,.16,.05);},
-    release(type){const P=prof(type),t=clock(); if(type==='tough'){tone(t,rr(150,180),rr(95,110),.14,.08,{a:.006});noise(t,.1,.05,{type:'lowpass',f:320,buf:brown,a:.01});return;} if(type==='butter'){noise(t,.12,.08,{type:'lowpass',f:300,buf:brown,a:.01});return;}
+    touch(type,pr){squelch(typ(type),.22+.4*(pr||0));},
+    press(type,pr){squelch(typ(type),.35+.65*(pr||0));},
+    poke(type,pr){type=typ(type);const P=prof(type),t=clock(); squelch(type,.3+.35*(pr||0),t); if(type!=='butter')bubble(t+.05,rr(380,520)*P.bf,.16,.05);},
+    release(type){type=typ(type);const P=prof(type),t=clock(); if(type==='butter'){noise(t,.12,.08,{type:'lowpass',f:300,buf:brown,a:.01});return;}
       tone(t,rr(230,300)*P.bf,rr(600,800)*P.bf,.06,.13*(.4+.6*P.wet),{a:.002}); crackle(t,P,Math.round(2+4*P.bub),.12,.06);}, // suction "tock" as the finger unsticks
-    unstick(type){const P=prof(type),t=clock(); // lifting off the table: peel crackles + a sucking sweep
-      if(type==='tough'){squeak(t,.9,1);noise(t,.3,.1,{type:'lowpass',f:260,f2:480,buf:brown,a:.05});return;}
+    unstick(type){type=typ(type);const P=prof(type),t=clock();
       if(type==='butter'){noise(t,.3,.14,{type:'lowpass',f:250,f2:500,buf:brown,a:.05});return;}
       noise(t,.32,.14*(.4+.6*P.wet),{f:280,f2:1400,q:2.5,a:.03}); crackle(t,P,Math.round(10+14*Math.max(P.crack,P.bub)),.35,.09); tone(t+.25,220*P.bf,520*P.bf,.05,.1*P.wet);},
-    snap(type){const P=prof(type),t=clock(); noise(t,.02,.25,{f:2500,q:1.5,prio:1}); if(type==='tough'){squeak(t,1,1.2);tone(t+.02,95,40,.22,.3,{a:.004,prio:1});} if(type!=='butter'&&type!=='tough'){bubble(t+.01,900*P.bf,.18,.03);crackle(t,P,8,.12,.08);} tone(t,160,70,.12,.2*P.thick);},
-    plop(type,v){const P=prof(type),t=clock(); v=Math.max(.15,Math.min(1,v)); // wet slap when it lands / is flung
-      if(type==='butter'||type==='tough'){tone(t,type==='tough'?100:120,48,.2,.42*v,{a:.004,prio:1}); noise(t,.12,.16*v,{type:'lowpass',f:500,f2:200,buf:brown,prio:1}); if(type==='tough')squeak(t+.02,.4*v,0); return;}
+    snap(type){type=typ(type);const P=prof(type),t=clock(); noise(t,.02,.25,{f:2500,q:1.5,prio:1}); if(type!=='butter'){bubble(t+.01,900*P.bf,.18,.03);crackle(t,P,8,.12,.08);} tone(t,160,70,.12,.2*P.thick);},
+    plop(type,v){type=typ(type);const P=prof(type),t=clock(); v=Math.max(.15,Math.min(1,v));
+      if(type==='butter'){tone(t,120,48,.2,.42*v,{a:.004,prio:1}); noise(t,.12,.16*v,{type:'lowpass',f:500,f2:200,buf:brown,prio:1}); return;}
       noise(t,.03+.03*v,(.22+.35*v)*(.4+.6*P.wet),{type:'highpass',f:700,q:.7,prio:1}); noise(t,.12+.1*v,.2*v,{f:500,f2:1500,q:2});
       tone(t,rr(110,135),45,.18+.1*v,.42*v*P.thick,{a:.003,prio:1}); crackle(t+.03,P,Math.round(4+12*v*P.bub+2),.35,.1*v); if(P.wob)wobble(t+.03,v);},
-    drip(type){const P=prof(type),t=clock(); if(type==='butter'||type==='tough')return; bubble(t,rr(650,950)*P.bf,.1,.035); tone(t+.03,rr(1100,1500)*P.bf,0,.06,.025,{a:.002});},
-    snapSquish(type,amt){squelch(type,amt);},
-    // ---- continuous beds, driven every frame by gesture speed (silent when the hand is still)
-    cont(s){ const t=clock(),P=prof(s.type),dt=Math.max(.001,s.dt||1/30);
+    drip(type){type=typ(type);const P=prof(type),t=clock(); if(type==='butter')return; bubble(t,rr(650,950)*P.bf,.1,.035); tone(t+.03,rr(1100,1500)*P.bf,0,.06,.025,{a:.002});},
+    snapSquish(type,amt){squelch(typ(type),amt);},
+    cont(s){ s={...s,type:typ(s.type)}; const t=clock(),P=prof(s.type),dt=Math.max(.001,s.dt||1/30);
       if(slimeLP._ty!==s.type){slimeLP._ty=s.type; glide(slimeLP.frequency,P.lp,t,.05);}
       const sm=Math.min(1,(s.smear||0)/1400), sq=Math.min(1,(s.squish||0)), st=Math.min(1,Math.abs(s.stretch||0)/900), oz=Math.min(1,s.ooze||0), zq=Math.min(1,s.squeeze||0);
       glide(bed.smear.g.gain,sm*.16*(type0(s.type)?.55:1),t,.04); glide(bed.smear.f.frequency,(700+1500*sm)*(s.type==='butter'?.4:1)*(P.airy?1.4:1),t,.05);
       const wetMove=Math.max(sq,zq); glide(bed.squish.g.gain,wetMove*(.22*(.3+.7*P.wet)+(s.type==='butter'?.12:0)),t,.04);
       glide(bed.squish.f.frequency,(s.type==='butter'?260:380+900*wetMove*P.bf)*rr(.8,1.25),t,.03);
-      if(s.type==='tough'){ acc.tq=(acc.tq||0)+st*dt*2.6; if(acc.tq>=1){acc.tq=0; squeak(t,.3+.7*st,Math.min(1,(s.len||0)*.6));} }
-      glide(bed.stretch.g.gain,st*(s.type==='butter'?.06:s.type==='tough'?.09:.15),t,.05); glide(bed.stretch.f.frequency,Math.min(2600,300+900*Math.min(2,s.len||0))*(s.type==='butter'?.5:1),t,.05);
+      glide(bed.stretch.g.gain,st*(s.type==='butter'?.06:.15),t,.05); glide(bed.stretch.f.frequency,Math.min(2600,300+900*Math.min(2,s.len||0))*(s.type==='butter'?.5:1),t,.05);
       glide(bed.ooze.g.gain,s.type==='butter'?oz*.05:oz*.12*(.4+.6*P.wet),t,.12); glide(bed.ooze.f.frequency,s.type==='butter'?160:260+260*oz,t,.2);
       // grains: crackly air pops while kneading / squeezing / stretching (most for glossy and clear)
       const rate=(sm*14+wetMove*26+st*18*(.4+.6*P.crack)+oz*5)*(.25+.75*Math.max(P.bub,P.crack,P.airy*.6));
@@ -1493,19 +1490,19 @@ function makeSlimeAudio(opts){
       acc.dr+=(s.drip||0)*dt; if(acc.dr>=1){acc.dr=0; api.drip(s.type);} },
     // ---- buttons (cute, short, soft) ----------------------------------------------------------
     ui(kind,arg){ const t=clock(),U={dest:uiBus,prio:1};
-      if(kind==='tap'){tone(t,rr(860,900),700,.06,.1,{...U,type:'triangle'}); noise(t,.008,.04,{f:3000,q:2,dest:uiBus,prio:1});}
-      else if(kind==='type'){const b=[523,587,659,784,880,988][(arg|0)%6]; tone(t,b*.6,b*1.2,.09,.16,{...U,a:.002}); tone(t+.075,b,b*1.8,.1,.13,{...U,a:.002}); tone(t+.16,b*1.5,b*2.6,.06,.07,{...U,a:.002});}
-      else if(kind==='color'){tone(t,rr(300,340),rr(700,760),.12,.14,{...U,a:.004}); tone(t+.09,rr(520,560),rr(1050,1150),.08,.07,{...U,a:.003});}
+      if(kind==='tap'){tone(t,rr(520,560),rr(430,470),.16,.09,{...U,type:'sine',a:.022}); tone(t,rr(780,820),rr(620,660),.12,.035,{...U,type:'sine',a:.028});}
+      else if(kind==='type'){const b=[523,587,659,784,880,988][(arg|0)%6]; tone(t,b*.6,b*1.05,.16,.11,{...U,type:'sine',a:.02}); tone(t+.08,b,b*1.25,.14,.07,{...U,type:'sine',a:.024});}
+      else if(kind==='color'){tone(t,rr(300,340),rr(520,560),.16,.1,{...U,type:'sine',a:.02}); tone(t+.1,rr(520,560),rr(700,760),.12,.05,{...U,type:'sine',a:.024});}
       else if(kind==='sparkle'||kind==='charm'){const sc=[1046.5,1174.7,1318.5,1568,1760,2093,2349.3,2637]; const n=kind==='charm'?6:4; let k=Math.floor(R()*3);
         for(let i=0;i<n;i++){const f=sc[Math.min(sc.length-1,k)]; k+=1+(R()<.4?1:0); const tt=t+i*(kind==='charm'?.07:.05)+R()*.01; tone(tt,f,0,.5,.07,{...U,a:.002}); tone(tt,f*2.76,0,.22,.018,{...U,a:.002});}
         if(kind==='charm'){tone(t,523.25,0,1.1,.06,{...U,a:.01}); tone(t,784,0,.9,.035,{...U,a:.01});}
         for(let i=0;i<5;i++)noise(t+R()*.35,.006,.025,{f:rr(5000,8000),q:6,dest:uiBus,prio:1});
         const pat=Math.min(10,(arg|0)); for(let i=0;i<pat;i++)noise(t+.05+R()*.35,.005,.03,{f:rr(2500,4500),q:5,dest:uiBus}); }   // sprinkles pattering onto the slime
-      else if(kind==='undo'){noise(t,.3,.14,{f:2600,f2:420,q:1.1,dest:uiBus,prio:1,a:.06}); tone(t,900,480,.28,.04,{...U,a:.05});}
+      else if(kind==='undo'){tone(t,420,240,.11,.11,{...U,type:'sine',a:.02}); tone(t+.09,240,340,.2,.07,{...U,type:'sine',a:.02}); noise(t,.2,.05,{type:'lowpass',f:280,f2:160,q:.8,buf:brown,dest:uiBus,prio:1,a:.03});}
       else if(kind==='trash'){for(let i=0;i<12;i++){const tt=t+Math.pow(R(),1.6)*.28; noise(tt,rr(.006,.02),.12*(1-(tt-t)/.32),{f:rr(1500,4800),q:rr(2,6),dest:uiBus,prio:1});}
         noise(t+.12,.32,.16,{type:'lowpass',f:1400,f2:180,q:.7,dest:uiBus,prio:1,a:.03});}
       else if(kind==='glass'){tone(t,1760,0,.7,.06,U); tone(t,4224,0,.3,.02,U);}
-      else if(kind==='ok'){tone(t,659,0,.25,.08,U); tone(t+.08,988,0,.35,.07,U);} }
+      else if(kind==='ok'){tone(t,659,0,.28,.07,{...U,type:'sine',a:.02}); tone(t+.1,988,0,.32,.05,{...U,type:'sine',a:.024});} }
   };
   function type0(ty){return ty==='butter'||ty==='tough';}
   const acc={cr:0,sq:0,oz:0,dr:0};
@@ -1899,7 +1896,7 @@ function openMix(){const s=sheet('mixsheet');
   const sizeRow=document.createElement('div');sizeRow.className='prow';s.body.appendChild(sizeRow);
   if(curSize>2)curSize=2; SIZES.slice(0,3).forEach((z,i)=>btn('size'+i,sizeRow,`<span class="dot" style="width:${20+i*18}px;height:${20+i*18}px"></span>`,'small',()=>{curSize=i;refreshDrawer();}));
   const grid=document.createElement('div');grid.className='mixgrid';grid.id='mixgrid';s.body.appendChild(grid);
-  MIX.forEach((m,pi)=>{if(m.kind==='photo')return; const b=document.createElement('div');b.className='mixcell';const c=document.createElement('canvas');c.width=c.height=130;const g=c.getContext('2d');g.translate(65,65);g.scale(1.3,1.3);
+  MIX.forEach((m,pi)=>{if(m.kind==='photo')return; const b=document.createElement('div');b.className='mixcell';const {c,g}=hidpiCanvas(110);g.translate(55,55);g.scale(1.15,1.15);
     for(let k=0;k<(m.kind==='glitter'||m.kind==='circle'||m.kind==='sprinkle'||m.kind==='foam'?3:1);k++){g.save();if(k)g.translate(k===1?-18:18,k===1?14:-12),g.scale(.6,.6);const sp=FLATK.has(m.kind)?spriteFlat(pi,k,3):sprite3(pi,k,3,0);g.scale(40/sp.px,40/sp.px);g.drawImage(sp.c,-sp.px,-sp.px);g.restore();}
     b.appendChild(c);grid.appendChild(b); b.id='mix_'+m.id;
     b.addEventListener('pointerup',e=>{e.stopPropagation();sfx.init();closeOv();showVessel(pi);});});
@@ -2125,8 +2122,9 @@ function blobVolumes(){ saveActive(); const out=[]; for(const b of blobs.slice()
 // ---- decorations: spaced sprinkling (gap ~ one item diameter), never stacked; pressing sinks them in ----
 function mixRad(pi,si){ return 64*((MIX[pi]&&MIX[pi].base)||1)*SIZES[si]*(C/4.8*1.6)*.35; }   // visible on-screen radius (px), measured against the drawn sprites
 function mixK(){ return BSZ*Math.sqrt(1+Math.max(-.6,sagNow))*C; }                          // local cell -> px on the table plane
+function mixEffR(m){ const z=Math.max(0,Math.min(1,m.z||0)); return mixRad(m.pi,m.si)*Math.max(.28,1-z*.72); } // sunk items shrink, so new ones can still land and be squished in
 function mixFree(u,v,pi,si,ign){ const k=mixK(), R=mixRad(pi,si);
-  for(const m of mixins){ if(m===ign)continue; const r2=mixRad(m.pi,m.si), need=2*(R+r2)/k; const dx=m.u-u,dy=m.v-v; if(dx*dx+dy*dy<need*need)return false; }
+  for(const m of mixins){ if(m===ign)continue; const r2=mixEffR(m), need=2*(R+r2)/k; const dx=m.u-u,dy=m.v-v; if(dx*dx+dy*dy<need*need)return false; }
   for(const f of falling){ if(f.b!==AB_||f===ign)continue; const r2=mixRad(f.pi,f.si), need=2*(R+r2)/k; const dx=f.lu-u,dy=f.lv-v; if(dx*dx+dy*dy<need*need)return false; }
   return true; }
 function freeSpot(t,pi,si){ if(!t)return null; if(sampleBil(LH,t.lu,t.lv)>6&&mixFree(t.lu,t.lv,pi,si,null))return t;
@@ -2142,9 +2140,10 @@ const MIX_SINK={jelly:{rest:.85,tau:6},clear:{rest:.85,tau:6},glossy:{rest:.70,t
 function stepSink(dt){ const S=MIX_SINK[T.id]||MIX_SINK.glossy, k=1-Math.exp(-Math.max(0,dt)/S.tau); if(k<=0)return;
   for(const m of mixins){ if(m.z<S.rest)m.z+=(S.rest-m.z)*k; } }
 function pressMixins(lu,lv,rad,depth,rate){ const k=Math.max(.3,mixK());
-  for(const m of mixins){ if(tNow-m.born<.4||tNow-(m.sm||-9)<.3)continue; const big=m.si>=3, vr=mixRad(m.pi,m.si)*(big?2.1:1.9)/k;   // hit area = the DRAWN sprite, not the tight spacing radius
+  for(const m of mixins){ if(tNow-m.born<.12)continue; const big=m.si>=3, sunk=Math.max(0,Math.min(1,m.z||0));
+    const vr=mixRad(m.pi,m.si)*(big?2.1:1.9)*Math.max(.4,1-sunk*.55)/k;
     const dx=m.u-lu,dy=m.v-lv,d=Math.hypot(dx,dy), rr=rad+vr; if(d>=rr)continue;
-    const q=1-d/rr, zt=Math.min(.95,(.14+depth/(big?11:22))*Math.pow(q,big?.22:.5)), rt=Math.min(1,rate*(big?2.4:1.2));
+    const q=1-d/rr, zt=Math.min(.95,(.18+depth/(big?9:22))*Math.pow(q,big?.2:.5)), rt=Math.min(1,rate*(big?3:1.2));
     if(m.z<zt)m.z+=(zt-m.z)*rt; } }
 // ---------- loose items on the table: gravity, bounce, roll, friction, item-item collisions, sleeping bodies ----------
 const LG=2600, Y_SQ=.8, FING_R=38; let looseSeq=0, looseRR=0, looseSnd=-9, looseHash=new Map();
@@ -2241,9 +2240,14 @@ function drawArmed(){ if(!armed)return; const a=armed, g=ctx, ms=C/4.8*1.6, sp=s
   g.globalAlpha=.30; g.fillStyle='rgba(120,70,150,1)'; g.beginPath(); g.ellipse(tx,ty+8,60,26,0,0,7); g.fill();
   g.globalAlpha=a.held!=null?.95:.8; g.setTransform(ms*(1+.04*pr),0,0,ms*.9*(1+.04*pr),hx,hy); g.drawImage(sp.c,-sp.px,-sp.px);
   g.restore(); g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; if(a.held==null&&tNow-a.since>40)armed=null; }
+function uiDpr(){ return Math.max(1, Math.min(3, (typeof window!=='undefined'&&window.devicePixelRatio)||1)); }
+function hidpiCanvas(css){ const d=uiDpr(), c=document.createElement('canvas'); c.width=c.height=Math.round(css*d); c.style.width=c.style.height=css+'px'; const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return {c,g,d}; }
+function spriteInkOff(sp){ const c=sp.c,w=c.width,h=c.height,im=c.getContext('2d').getImageData(0,0,w,h).data; let sx=0,sy=0,n=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ if(im[(y*w+x)*4+3]<24)continue; sx+=x; sy+=y; n++; }
+  if(!n)return {x:0,y:0}; return {x:sx/n-w/2, y:sy/n-h/2}; }
 function openCharms(){ armed=null; const s=sheet('mixsheet'); s.p.classList.add('charmsheet'); const grid=document.createElement('div'); grid.className='mixgrid charmgrid'; grid.id='charmgrid'; s.body.appendChild(grid);
-  MIX.forEach((m,pi)=>{ if(m.kind!=='photo')return; const b=document.createElement('div'); b.className='mixcell'; const c=document.createElement('canvas'); c.width=c.height=170; const g=c.getContext('2d');
-    g.translate(85,85); const sp=sprite3(pi,0,3,0); g.scale(72/sp.px,72/sp.px); g.drawImage(sp.c,-sp.px,-sp.px); b.appendChild(c); grid.appendChild(b); b.id='charm_'+m.id;
+  MIX.forEach((m,pi)=>{ if(m.kind!=='photo')return; const b=document.createElement('div'); b.className='mixcell'; const {c,g}=hidpiCanvas(170);
+    g.translate(85,85); const sp=sprite3(pi,0,3,0), off=spriteInkOff(sp), sc=62/sp.px; g.scale(sc,sc); g.drawImage(sp.c,-sp.px-off.x,-sp.px-off.y); b.appendChild(c); grid.appendChild(b); b.id='charm_'+m.id;
     b.addEventListener('pointerup',e=>{e.stopPropagation(); sfx.init(); closeOv(); armCharm(pi); pulse('btnCharm'); guideDone(2);}); });
   s.row.appendChild($('sheetOk')); }
 function drawCharmIcon(){ const c=$('charmIcon'); if(!c||!c.getContext)return; const g=c.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,160,160); g.save(); g.translate(80,78);
@@ -2262,7 +2266,11 @@ const COL_MAX=40, TAP_MOVE=10;
 .colview .colgrid{height:auto!important;overflow:visible!important;padding:70px 20px;box-sizing:border-box;will-change:transform;touch-action:none}
 .colview .slot{touch-action:none}
 .charmsheet .mixgrid.charmgrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:60px!important;width:1300px!important;height:auto!important}
-.charmgrid .mixcell canvas{width:170px;height:170px}`; (document.head||document.body||{appendChild(){}}).appendChild(st); })();
+.mixcell{overflow:hidden}
+.mixcell canvas{display:block;width:100%;height:100%;margin:0;padding:0;vertical-align:top;border-radius:50%}
+.charmgrid .mixcell{width:170px!important;height:170px!important}
+.charmgrid .mixcell canvas{width:100%!important;height:100%!important}
+.cat canvas{display:block;width:100%;height:100%;margin:0;padding:0;vertical-align:top}`; (document.head||document.body||{appendChild(){}}).appendChild(st); })();
 function openCollectionScroll(mode){ const p=overlay(); p.classList.add('colp'); p.style.height=Math.max(700,Math.min(1300,H-330))+'px';
   const view=document.createElement('div'); view.className='colview'; view.id='colview'; p.appendChild(view); const gr=document.createElement('div'); gr.className='colgrid'; gr.id='colgrid'; view.appendChild(gr);
   const n=Math.min(COL_MAX,Math.max(20,collection.length+(collection.some(x=>!x)||collection.length>=COL_MAX?0:1)));
