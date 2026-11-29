@@ -1304,6 +1304,27 @@ const menSp={}; function meniscusSprite(r,g0,b){ const q=((r>>4)<<8)|((g0>>4)<<4
   g.fillStyle=gr;g.fillRect(0,0,96,96); return menSp[q]=c; }
 function slimeRGB(u,v){ return [sampleBil(CR,u,v)|0,sampleBil(CG,u,v)|0,sampleBil(CB,u,v)|0]; }
 function h01(a,b){const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s);}
+function sinkFilm(z){ const zz=Math.max(0,Math.min(1,z||0)), typ=T.id||'glossy', watery=typ==='clear'||typ==='jelly'||typ==='glossy';
+  const glaze=watery?(typ==='clear'?.10+zz*.34:.14+zz*.44):(.20+zz*.55);
+  const rim=Math.min(1,zz*1.55)*(zz<.65?1:Math.max(.45,1-(zz-.65)*1.1));
+  return {zz,glaze:Math.min(.82,glaze),rim,spec:Math.max(.12,1-zz*.85),watery}; }
+function drawSinkFilm(g,m,X,Y,rad,al,ox,oy){ const F=sinkFilm(m.z), [r,gg,b]=slimeRGB(m.u,m.v), cx=X+(ox||0), cy=Y+(oy||0);
+  if(rad<2||al<.05)return;
+  g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over';
+  // indented contact / rim shadow: strongest as the item first nestles in (z ~0.1–0.6)
+  if(F.rim>.04){ g.globalAlpha=Math.min(1,.22+.40*F.rim)*al; g.drawImage(shadowSprite(),cx-rad*1.05,cy-rad*.70,rad*2.10,rad*1.55);
+    g.globalAlpha=Math.min(1,(.16+.55*F.rim)*al); g.drawImage(meniscusSprite(r,gg,b),cx-rad*1.18,cy-rad*.98,rad*2.36,rad*1.92); }
+  // slime-colored veil so the item reads as inside the goo, not a sticker on top (stable; no per-frame hash)
+  if(F.glaze>.03){ const rg=g.createRadialGradient(cx,cy-rad*.12,rad*.12,cx,cy,rad*1.02);
+    const a0=F.glaze*(F.watery?.70:1), a1=F.glaze*(F.watery?.40:.85);
+    rg.addColorStop(0,`rgba(${r},${gg},${b},${a0})`); rg.addColorStop(.62,`rgba(${r},${gg},${b},${a1})`); rg.addColorStop(1,`rgba(${r},${gg},${b},${a1*.35})`);
+    g.globalAlpha=al; g.fillStyle=rg; g.beginPath(); g.ellipse(cx,cy,rad*.98,rad*.80,0,0,7); g.fill(); }
+  // slime's own surface highlight passing OVER the submerged item (not the item's specular)
+  const sheen=T.gloss*al*(.18+F.zz*.42); if(sheen>.04){ g.strokeStyle=`rgba(255,255,255,${Math.min(.55,sheen)})`; g.lineWidth=Math.max(1,rad*.045);
+    g.beginPath(); g.ellipse(cx,cy,rad*.90,rad*.73,0,3.65,4.85); g.stroke();
+    const gs=rad*(.16+.10*F.zz); g.globalCompositeOperation='lighter'; g.globalAlpha=Math.min(.55,sheen*(.6+.4*F.zz));
+    g.drawImage(wetGlint(),cx-rad*.22-gs,cy-rad*.28-gs,gs*2,gs*2); g.globalCompositeOperation='source-over'; }
+  g.globalAlpha=1; }
 // one decoration on the table body: contact shadow/AO, the item (tilted with the local surface), slime film/meniscus, wet glints
 function drawDecor(g,m,X,Y,sc,k,al,gx,gy,depth,clear){ const kind=MIX[m.pi].kind, flat=FLATK.has(kind);
   if(flat){ const sp=spriteFlat(m.pi,m.ci,m.si), f1=h01(m.rot,(m.gid||0)+m.pi+(m.ci||0)*.17), f2=h01(m.rot+2.07,(m.gid||0)+3.1), tilt=f1*.35, az=f2*6.283+.02*Math.sin(tNow*.6+f1*20);
@@ -1313,27 +1334,19 @@ function drawDecor(g,m,X,Y,sc,k,al,gx,gy,depth,clear){ const kind=MIX[m.pi].kind
     const sugar=kind==='heart'||kind==='star'||kind==='circle', holo=MIX[m.pi].cols[0]==='holo', glint=Math.pow(rv,sugar?18:60)*(sugar?.35:1), lit=.45+.55*Math.max(0,nl);
     g.setTransform(sc*k,0,0,sc*.82*k,X,Y); g.rotate(az); g.scale(1,Math.max(.82,Math.abs(nz))); g.rotate(m.rot-az);
     g.globalAlpha=al*(.62+.38*lit); g.drawImage(sp.c,-sp.px,-sp.px);
-    if(glint>.03&&depth<.85){ g.globalCompositeOperation='lighter'; g.globalAlpha=Math.min(1,glint*1.4)*al*(1-depth*.8); g.drawImage(sp.c,-sp.px,-sp.px);
-      if(!sugar&&glint>.22){ const gs=sp.px*sc*k*(.35+glint*1.1)/32; g.setTransform(gs,0,0,gs,X,Y); g.globalAlpha=Math.min(1,glint)*al*(1-depth);   // crisp mirror twinkle; holo flashes shift hue with the angle
-        g.drawImage(holo?glintSpriteHue(az/6.283+rv*1.7+tNow*.05):glintSprite(),-32,-32); }
+    const F=sinkFilm(depth);
+    if(glint>.03&&F.zz<.9){ g.globalCompositeOperation='lighter'; g.globalAlpha=Math.min(1,glint*1.4)*al*F.spec; g.drawImage(sp.c,-sp.px,-sp.px);
+      if(!sugar&&glint>.22){ const gs=sp.px*sc*k*(.35+glint*1.1)/32; g.setTransform(gs,0,0,gs,X,Y); g.globalAlpha=Math.min(1,glint)*al*F.spec;
+        g.drawImage(holo?glintSpriteHue(az/6.283+rv*1.7+f1*.05):glintSprite(),-32,-32); }
       g.globalCompositeOperation='source-over'; }
+    drawSinkFilm(g,m,X,Y,sp.px*sc*k*.80,al,0,0);
     return; }
   const photo=kind==='photo', rot=photo?(m.rot-3.14)*.12:m.rot, lb=photo?0:((Math.round(-rot/(Math.PI/4))%8)+8)%8, sp=sprite3(m.pi,m.ci,m.si,lb), rad=sp.px*sc*k*.78;
-  const sl=Math.hypot(gx,gy), ct=1/Math.sqrt(1+sl*sl*.08), ga=Math.atan2(gy,gx), sink=Math.min(.85,depth), mat=decorMat(kind);
-  // contact shadow + AO under the item (cached sprite), offset away from the key light
-  g.setTransform(1,0,0,1,0,0); g.globalAlpha=Math.min(1,.46*(1-sink*.7)*al); g.drawImage(shadowSprite(),X+rad*.12-rad*.85,Y+rad*.16-rad*.64,rad*1.7,rad*1.28);
-  const ox=-gx*depth*3*k, oy=-gy*depth*3*k; // refraction: deeper items shift with the surface slope
+  const sl=Math.hypot(gx,gy), ct=1/Math.sqrt(1+sl*sl*.08), ga=Math.atan2(gy,gx), F=sinkFilm(depth), mat=decorMat(kind);
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=Math.min(1,.40*(1-F.zz*.45)*al); g.drawImage(shadowSprite(),X+rad*.12-rad*.85,Y+rad*.16-rad*.64,rad*1.7,rad*1.28);
+  const ox=-gx*F.zz*3*k, oy=-gy*F.zz*3*k;
   g.setTransform(sc*k,0,0,sc*.82*k,X+ox,Y+oy); g.rotate(ga); g.scale(ct,1); g.rotate(rot-ga); g.globalAlpha=al; g.drawImage(sp.c,-sp.px,-sp.px);
-  g.setTransform(1,0,0,1,0,0); const [r,gg,b]=slimeRGB(m.u,m.v);
-  // tint/refraction through clear and glossy slime above the item
-  if(clear&&depth>.05){ g.globalAlpha=Math.min(.45,depth*.5)*al; g.fillStyle=`rgb(${r},${gg},${b})`; g.beginPath(); g.ellipse(X+ox,Y+oy,rad*.95,rad*.78,0,0,7); g.fill(); }
-  // meniscus: slime climbs the item's edge (cached ring in the slime colour) + a crisp wet-coat highlight on the lit rim
-  g.globalAlpha=Math.min(1,(.08+.42*sink)*al); g.drawImage(meniscusSprite(r,gg,b),X-rad*1.12,Y-rad*.92,rad*2.24,rad*1.84);
-  const wet=T.gloss*al*(1-sink*.4);
-  g.strokeStyle=`rgba(255,255,255,${Math.min(1,.38*wet)})`; g.lineWidth=Math.max(1,rad*.05); g.beginPath(); g.ellipse(X,Y,rad*.93,rad*.76,0,3.65,4.85); g.stroke();
-  // moving wet glint: follows the local slime slope, so it slides over the item while the slime deforms (item and body never spin)
-  if(mat!=='matte'){ let nx=-gx*.55,ny=-gy*.55,nz=1; const nn=Math.hypot(nx,ny,nz); nx/=nn;ny/=nn;nz/=nn; const hd=Math.max(0,nx*Hv[0]+ny*Hv[1]+nz*Hv[2]), s=Math.pow(hd,30)*(mat==='frost'?.4:1)*(.45+.55*Math.min(1,T.gloss+.3));
-    if(s>.06){ const gs=rad*(.22+.18*s), dx=(L[0]+nx*.9)*rad*.38, dy=(L[1]+ny*.9)*rad*.32; g.globalCompositeOperation='lighter'; g.globalAlpha=Math.min(.9,s)*al*(1-sink*.5); g.drawImage(wetGlint(),X+dx-gs,Y+dy-gs,gs*2,gs*2); g.globalCompositeOperation='source-over'; } } }
+  drawSinkFilm(g,m,X,Y,rad,al,ox,oy); }
 // pre-bake the menu-icon sprites in idle time after start-up (one item per idle slot) so the first open of the mix sheet stays quick
 if(typeof window!=='undefined'&&!window.__manual){ let pwi=0; const pwStep=()=>{ if(pwi>=MIX.length)return; const pi=pwi++, m=MIX[pi], n=(m.kind==='glitter'||m.kind==='circle'||m.kind==='sprinkle'||m.kind==='foam'?3:1);
     try{ for(let k=0;k<n;k++){ if(FLATK.has(m.kind))spriteFlat(pi,k,3); else sprite3(pi,k,3,0); } }catch(_){}
@@ -1341,14 +1354,13 @@ if(typeof window!=='undefined'&&!window.__manual){ let pwi=0; const pwStep=()=>{
   setTimeout(pwStep,1200); }
 function glossSp(pi,ci,si,rot){ return FLATK.has(MIX[pi].kind)?spriteFlat(pi,ci,si):sprite3(pi,ci,si,MIX[pi].kind==='photo'?0:((Math.round(-(rot||0)/(Math.PI/4))%8)+8)%8); }
 function drawMixins(g,scale){
-  const clear=T.op<.7||T.id==='glossy', ms=C/4.8*1.6; // mix-in size follows the slime scale; glossy stays see-through enough to show sunk items
-  const jk=1+Math.sin(tNow*14)*jig;
+  const clear=T.op<.7||T.id==='glossy'||T.id==='clear'||T.id==='jelly', ms=C/4.8*1.6;
   for(const m of mixins){ if(PZ.warp){pzFwd(m.u,m.v,_pz);localToWorld(_pz.u,_pz.v,_o2);} else localToWorld(m.u,m.v,_o2); const h=sampleBil(Hh,_o2.u,_o2.v); if(h<.25)continue;
-    const emb=clear?m.z*.75:m.z*.35; const p=planeToWorld(_o2.u,_o2.v,h*(1-emb));
-    let al; if(clear) al=1-m.z*.45; else al=m.z<.55?1:Math.max(.18,1-(m.z-.55)*2); if(m.si>=3)al=Math.max(.22,al); al*=Math.min(1,Math.max(.55,(h-.25)/2.4)); if(al<=.02)continue;
-    const sc=ms*(clear?1-m.z*.22:1)*(m.si>=3?1-.1*m.z:1)*Math.min(1,(tNow-m.born)*3+.2);
+    const zz=Math.max(0,Math.min(1,m.z||0)), emb=clear?zz*.70:zz*.52, p=planeToWorld(_o2.u,_o2.v,h*(1-emb));
+    let al=Math.max(.60,1-zz*(clear?.30:.18)); if(m.si>=3)al=Math.max(.64,al); al*=Math.min(1,Math.max(.55,(h-.25)/2.4)); if(al<=.02)continue;
+    const sc=ms*(1-zz*(clear?.15:.09))*(m.si>=3?1-.08*zz:1)*Math.min(1,(tNow-m.born)*3+.2);
     const gx=(sampleBil(Hh,_o2.u+1,_o2.v)-sampleBil(Hh,_o2.u-1,_o2.v))*.5, gy=(sampleBil(Hh,_o2.u,_o2.v+1)-sampleBil(Hh,_o2.u,_o2.v-1))*.5;
-    drawDecor(g,m,(p.x-scale.x)*scale.k,(p.y-scale.y)*scale.k,sc,scale.k,al*(clear?.9:.97),gx,gy,emb,clear);
+    drawDecor(g,m,(p.x-scale.x)*scale.k,(p.y-scale.y)*scale.k,sc,scale.k,al*(clear?.92:.97),gx,gy,zz,clear);
   }
   g.setTransform(1,0,0,1,0,0); g.globalAlpha=1;
 }
@@ -2156,9 +2168,25 @@ function landFalling(f){ const b=f.b; if(!b||!blobs.includes(b))return;
     mixins.push({pi:f.pi,ci:f.ci,si:f.si,u,v,z:f.z,rot:f.rot,gid:f.gid,born:tNow}); dent(u,v,4+f.si*2,1.5+f.si,1/30); hv-=.012*(1+f.si); };
   if(b===AB_)run(); else withBlob(b,run); }
 
-const MIX_SINK={jelly:{rest:.85,tau:6},clear:{rest:.85,tau:6},glossy:{rest:.70,tau:10},fluffy:{rest:.45,tau:14},butter:{rest:.18,tau:20},tough:{rest:.16,tau:22}};
-function stepSink(dt){ const S=MIX_SINK[T.id]||MIX_SINK.glossy, k=1-Math.exp(-Math.max(0,dt)/S.tau); if(k<=0)return;
-  for(const m of mixins){ if(m.z<S.rest)m.z+=(S.rest-m.z)*k; } }
+// rest lo/hi and tauLo/tauHi are for tiny (w=0.55) .. heavy charm (w=1.45). tau is the exponential time constant (≈63% of the way to rest).
+const MIX_SINK={
+  jelly:{lo:.62,hi:.92,tauHi:2.2,tauLo:5.2},
+  clear:{lo:.62,hi:.92,tauHi:2.2,tauLo:5.2},
+  glossy:{lo:.60,hi:.85,tauHi:3.4,tauLo:6.4},
+  fluffy:{lo:.48,hi:.74,tauHi:5.0,tauLo:8.6},
+  butter:{lo:.35,hi:.60,tauHi:6.4,tauLo:11.5},
+  tough:{lo:.30,hi:.52,tauHi:8.0,tauLo:14.5}
+};
+function mixWeight(m){ const kind=(MIX[m.pi]&&MIX[m.pi].kind)||'', base=(MIX[m.pi]&&MIX[m.pi].base)||1, si=m.si|0;
+  if(kind==='photo'||si>=3)return 1.45;
+  if(si>=2)return 1.1;
+  const micro=kind==='glitter'||kind==='hex'||kind==='flake'||kind==='circle'||kind==='sprinkle'||kind==='foam'||kind==='heart'||kind==='star';
+  if(si<=0||(micro&&base<=.5&&si<=1))return .55;
+  return .8; }
+function sinkProf(m){ const S=MIX_SINK[T.id]||MIX_SINK.glossy, w=mixWeight(m), t=Math.max(0,Math.min(1,(w-.55)/.9));
+  return {rest:S.lo+(S.hi-S.lo)*t, tau:S.tauLo+(S.tauHi-S.tauLo)*t, w}; }
+function stepSink(dt){ dt=Math.max(0,dt); if(!dt)return;
+  for(const m of mixins){ const S=sinkProf(m), k=1-Math.exp(-dt/S.tau); if(m.z<S.rest)m.z+=(S.rest-m.z)*k; } }
 function pressMixins(lu,lv,rad,depth,rate){ const k=Math.max(.3,mixK());
   for(const m of mixins){ if(tNow-m.born<.12)continue; const big=m.si>=3, sunk=Math.max(0,Math.min(1,m.z||0));
     const vr=mixRad(m.pi,m.si)*(big?2.1:1.9)*Math.max(.4,1-sunk*.55)/k;
@@ -2321,7 +2349,7 @@ window.SlimeStudio={exit(){try{parent.postMessage({type:'slime-studio-exit'},'*'
     return {cx,cy,hs,mixins:mixins.length,fps,coverage:coverage(),vol,maxH:mx,rect:r,tray,type:T.id,W,H,SCALE,C,ox,oyB,P,KH,GC,GR};},
   _blobs:()=>{saveActive();return blobs.map(b=>{let u=0,v=0;for(let k=0;k<NP;k++){u+=b.px[k];v+=b.py[k];}return {f:b.f,sz:b.sz,cu:u/NP,cv:v/NP,mix:b.mixins.length,act:b===AB_,area:Math.abs(polyArea(b.px,b.py)),A0:b.AREA0,mrg:!!b.MRG,ring:[Array.from(b.px),Array.from(b.py)],mz:b.mixins.map(m=>[m.u,m.v,m.z,m.pi,m.si,m.gid])};});}, _blobVol:()=>blobVolumes(), _tearInfo:()=>LIFT&&{torn:!!LIFT.torn,neck:!!LIFT.neck,n:LIFT.pieces.length,maxGrow:LIFT.maxGrow||0}, _activate:(i)=>{activate(blobs[i]);genWorld();}, _mixSpacing:()=>mixSpacingReport(), dropCharm:(id)=>dropCharm(MIX.findIndex(m=>m.id===id)), openCharms:()=>openCharms(), _W:()=>W,
   heightAt:(x,y)=>{const q=worldToPlane(x,y);return sampleBil(Hh,q.u,q.v);},
-  setType:i=>setType(i,true),addColor:h=>addColor(hexRGB(h)),undo,packColors,_undoStack:()=>undoStack.map(u=>u.t),_loose:()=>loose,_armed:()=>armed,_pool:()=>POOL.length,_tableBox:()=>tableBox(),_press:(lu,lv,r,d,rt)=>pressMixins(lu,lv,r,d,rt),_sink:()=>MIX_SINK[T.id],_mixUV:()=>mixins.map(m=>({u:+m.u.toFixed(4),v:+m.v.toFixed(4),z:+m.z.toFixed(4),pi:m.pi,si:m.si,gid:m.gid})),placeCharm:(id,x,y)=>placeCharm(MIX.findIndex(m=>m.id===id),x,y),armCharm:id=>armCharm(MIX.findIndex(m=>m.id===id)),spawnLoose:(id,si,x,y,hz)=>spawnLoose({pi:MIX.findIndex(m=>m.id===id),si,x,y,hz:hz||0,gid:7}),addScoop:(id,si,q)=>addScoop(MIX.findIndex(m=>m.id===id),si,q,(Date.now()+mixSeed++)&0x7fffffff,null),setFinish:f=>{finish=f;},rainbow,MIX,TYPES,cottonCandy,showVessel:id=>showVessel(MIX.findIndex(m=>m.id===id)),_vessel:()=>vessel&&{x:vessel.x,y:vessel.y,tilt:vessel.tilt,home:vHome()},_falling:()=>falling.length,_lift:()=>LIFT&&{n:LIFT.pieces.length,nodes:LIFT.pieces.map(P=>P.nodes.length),rel:LIFT.rel,span:Math.max(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.x)))-Math.min(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.x))),low:Math.max(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.y))),yF:LIFT.yF},_tch:()=>Array.from(touches.values()).map(t=>({on:t.on,cu:t.cu,cv:t.cv,np:t.pins?t.pins.length:-1,w:t.pins?t.pins.reduce((a,p)=>a+p[3],0):0,curl:t.curl,rep:t.repin})),_ring:()=>({bad:ringBad,wall:hitWall,px:Array.from(px),py:Array.from(py)}),_pieces:()=>mixins.map(m=>{localToWorld(m.u,m.v,_o3);return {u:_o3.u,v:_o3.v,h:sampleBil(Hh,_o3.u,_o3.v),lh:sampleBil(LH,m.u,m.v)};})};
+  setType:i=>setType(i,true),addColor:h=>addColor(hexRGB(h)),undo,packColors,_undoStack:()=>undoStack.map(u=>u.t),_loose:()=>loose,_armed:()=>armed,_pool:()=>POOL.length,_tableBox:()=>tableBox(),_press:(lu,lv,r,d,rt)=>pressMixins(lu,lv,r,d,rt),_sink:()=>MIX_SINK[T.id],_sinkProf:m=>sinkProf(m),_mixW:m=>mixWeight(m),_mixUV:()=>mixins.map(m=>({u:+m.u.toFixed(4),v:+m.v.toFixed(4),z:+m.z.toFixed(4),pi:m.pi,si:m.si,gid:m.gid})),placeCharm:(id,x,y)=>placeCharm(MIX.findIndex(m=>m.id===id),x,y),armCharm:id=>armCharm(MIX.findIndex(m=>m.id===id)),spawnLoose:(id,si,x,y,hz)=>spawnLoose({pi:MIX.findIndex(m=>m.id===id),si,x,y,hz:hz||0,gid:7}),addScoop:(id,si,q)=>addScoop(MIX.findIndex(m=>m.id===id),si,q,(Date.now()+mixSeed++)&0x7fffffff,null),setFinish:f=>{finish=f;},rainbow,MIX,TYPES,cottonCandy,showVessel:id=>showVessel(MIX.findIndex(m=>m.id===id)),_vessel:()=>vessel&&{x:vessel.x,y:vessel.y,tilt:vessel.tilt,home:vHome()},_falling:()=>falling.length,_lift:()=>LIFT&&{n:LIFT.pieces.length,nodes:LIFT.pieces.map(P=>P.nodes.length),rel:LIFT.rel,span:Math.max(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.x)))-Math.min(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.x))),low:Math.max(...LIFT.pieces.flatMap(P=>P.nodes.map(n=>n.y))),yF:LIFT.yF},_tch:()=>Array.from(touches.values()).map(t=>({on:t.on,cu:t.cu,cv:t.cv,np:t.pins?t.pins.length:-1,w:t.pins?t.pins.reduce((a,p)=>a+p[3],0):0,curl:t.curl,rep:t.repin})),_ring:()=>({bad:ringBad,wall:hitWall,px:Array.from(px),py:Array.from(py)}),_pieces:()=>mixins.map(m=>{localToWorld(m.u,m.v,_o3);return {u:_o3.u,v:_o3.v,h:sampleBil(Hh,_o3.u,_o3.v),lh:sampleBil(LH,m.u,m.v)};})};
 window.addEventListener('resize',()=>{layout(); bbox(); fitLeft(); showGuide();});
 layout(); freshBlobs(); buildBody(null); fitLeft(); drawCharmIcon(); bbox(); refreshUI(); showGuide(); requestAnimationFrame(frame);
 </script>
