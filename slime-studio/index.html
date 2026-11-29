@@ -1001,7 +1001,8 @@ function step(dt){ for(const t of touches.values())if(t.on||t.push)fingerT=tNow;
   if(!LIFT)checkMerges();
 }
 function fingerR(){return 46/C;}
-function keepMixinsInside(){for(const m of mixins){if(sampleBil(LH,m.u,m.v)<6){let best=null;for(let k=0;k<40;k++){const a=k*.61,r=k*1.2;const u=m.u+Math.cos(a)*r,v=m.v+Math.sin(a)*r;if(sampleBil(LH,u,v)>6.5){best=[u,v];break;}} if(best){m.u=best[0];m.v=best[1];}}}}
+function keepMixinsInside(){for(const m of mixins){ const lh=sampleBil(LH,m.u,m.v); if(lh>=3.5)continue; let best=null,bestH=lh;
+  for(let k=0;k<48;k++){const a=k*.61,r=k*.8;const u=m.u+Math.cos(a)*r,v=m.v+Math.sin(a)*r;const h=sampleBil(LH,u,v); if(h>Math.max(5,bestH+.4)){best=[u,v];bestH=h;if(h>7)break;}} if(best){m.u=best[0];m.v=best[1];}}}
 // ---------- renderer: front-to-back height-column rendering into an ImageData (plain Canvas2D) ----------
 const SS=2; let OW=GC*SS, OH=0, img=null, fcv=null, fctx=null, tNow=0, hideSlime=false, slimeTopY=0, slimeBot=0;
 const MAXHS=44*SS; // max slime screen height, output px
@@ -1305,11 +1306,12 @@ function slimeRGB(u,v){ return [sampleBil(CR,u,v)|0,sampleBil(CG,u,v)|0,sampleBi
 function h01(a,b){const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s);}
 // one decoration on the table body: contact shadow/AO, the item (tilted with the local surface), slime film/meniscus, wet glints
 function drawDecor(g,m,X,Y,sc,k,al,gx,gy,depth,clear){ const kind=MIX[m.pi].kind, flat=FLATK.has(kind);
-  if(flat){ const sp=spriteFlat(m.pi,m.ci,m.si), f1=h01(m.rot,m.z), f2=h01(m.z+3.1,m.rot), tilt=f1*1.15, az=f2*6.283+.05*Math.sin(tNow*.6+f1*20);
-    let nx=Math.sin(tilt)*Math.cos(az)-gx*.45, ny=Math.sin(tilt)*Math.sin(az)-gy*.45, nz=Math.cos(tilt); const nn=Math.hypot(nx,ny,nz); nx/=nn;ny/=nn;nz/=nn;
+  if(flat){ const sp=spriteFlat(m.pi,m.ci,m.si), f1=h01(m.rot,(m.gid||0)+m.pi+(m.ci||0)*.17), f2=h01(m.rot+2.07,(m.gid||0)+3.1), tilt=f1*.35, az=f2*6.283+.02*Math.sin(tNow*.6+f1*20);
+    const gsx=Math.max(-1.2,Math.min(1.2,gx)), gsy=Math.max(-1.2,Math.min(1.2,gy));
+    let nx=Math.sin(tilt)*Math.cos(az)-gsx*.15, ny=Math.sin(tilt)*Math.sin(az)-gsy*.15, nz=Math.cos(tilt); const nn=Math.hypot(nx,ny,nz); nx/=nn;ny/=nn;nz/=nn;
     const nl=nx*L[0]+ny*L[1]+nz*L[2], rx=2*nl*nx-L[0], ry=2*nl*ny-L[1], rz=2*nl*nz-L[2], rv=Math.max(0,rx*V[0]+ry*V[1]+rz*V[2]);
     const sugar=kind==='heart'||kind==='star'||kind==='circle', holo=MIX[m.pi].cols[0]==='holo', glint=Math.pow(rv,sugar?18:60)*(sugar?.35:1), lit=.45+.55*Math.max(0,nl);
-    g.setTransform(sc*k,0,0,sc*.82*k,X,Y); g.rotate(az); g.scale(1,Math.max(.18,Math.abs(nz))); g.rotate(m.rot-az);
+    g.setTransform(sc*k,0,0,sc*.82*k,X,Y); g.rotate(az); g.scale(1,Math.max(.82,Math.abs(nz))); g.rotate(m.rot-az);
     g.globalAlpha=al*(.62+.38*lit); g.drawImage(sp.c,-sp.px,-sp.px);
     if(glint>.03&&depth<.85){ g.globalCompositeOperation='lighter'; g.globalAlpha=Math.min(1,glint*1.4)*al*(1-depth*.8); g.drawImage(sp.c,-sp.px,-sp.px);
       if(!sugar&&glint>.22){ const gs=sp.px*sc*k*(.35+glint*1.1)/32; g.setTransform(gs,0,0,gs,X,Y); g.globalAlpha=Math.min(1,glint)*al*(1-depth);   // crisp mirror twinkle; holo flashes shift hue with the angle
@@ -1341,9 +1343,9 @@ function glossSp(pi,ci,si,rot){ return FLATK.has(MIX[pi].kind)?spriteFlat(pi,ci,
 function drawMixins(g,scale){
   const clear=T.op<.7||T.id==='glossy', ms=C/4.8*1.6; // mix-in size follows the slime scale; glossy stays see-through enough to show sunk items
   const jk=1+Math.sin(tNow*14)*jig;
-  for(const m of mixins){ if(PZ.warp){pzFwd(m.u,m.v,_pz);localToWorld(_pz.u,_pz.v,_o2);} else localToWorld(m.u,m.v,_o2); const h=sampleBil(Hh,_o2.u,_o2.v); if(h<1.2)continue;
+  for(const m of mixins){ if(PZ.warp){pzFwd(m.u,m.v,_pz);localToWorld(_pz.u,_pz.v,_o2);} else localToWorld(m.u,m.v,_o2); const h=sampleBil(Hh,_o2.u,_o2.v); if(h<.25)continue;
     const emb=clear?m.z*.75:m.z*.35; const p=planeToWorld(_o2.u,_o2.v,h*(1-emb));
-    let al; if(clear) al=1-m.z*.45; else al=m.z<.55?1:Math.max(.18,1-(m.z-.55)*2); if(m.si>=3)al=Math.max(.22,al); al*=Math.min(1,(h-1.2)/2); if(al<=.02)continue;
+    let al; if(clear) al=1-m.z*.45; else al=m.z<.55?1:Math.max(.18,1-(m.z-.55)*2); if(m.si>=3)al=Math.max(.22,al); al*=Math.min(1,Math.max(.55,(h-.25)/2.4)); if(al<=.02)continue;
     const sc=ms*(clear?1-m.z*.22:1)*(m.si>=3?1-.1*m.z:1)*Math.min(1,(tNow-m.born)*3+.2);
     const gx=(sampleBil(Hh,_o2.u+1,_o2.v)-sampleBil(Hh,_o2.u-1,_o2.v))*.5, gy=(sampleBil(Hh,_o2.u,_o2.v+1)-sampleBil(Hh,_o2.u,_o2.v-1))*.5;
     drawDecor(g,m,(p.x-scale.x)*scale.k,(p.y-scale.y)*scale.k,sc,scale.k,al*(clear?.9:.97),gx,gy,emb,clear);
