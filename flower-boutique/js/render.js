@@ -336,7 +336,7 @@ R.renderExport = function(W,H){
   R.drawBouquet(ctx,{static:true});
   ctx.setTransform(1,0,0,1,0,0);
   // caption: gold-jelly lettering (honey-gold body, bronze glow low in the letters, crisp glints, soft shadow)
-  const fs=Math.round(H*0.04), txt='Shimmering Flower Boutique', ty=Math.round(H*0.965), px=H/900;
+  const fs=Math.round(H*0.04), txt='Mermaid Flower Shop', ty=Math.round(H*0.965), px=H/900;
   const lc=document.createElement('canvas'); lc.width=W; lc.height=Math.round(fs*1.8); const l=lc.getContext('2d'); const by=Math.round(fs*1.15); // baseline inside the strip
   l.font=`700 ${fs}px "Newsreader", Georgia, serif`; l.textAlign='center'; l.textBaseline='alphabetic';
   l.fillStyle='rgba(255,246,206,0.97)'; l.shadowColor='rgba(255,206,104,0.7)'; l.shadowOffsetY=3.6*px; l.shadowBlur=0; l.fillText(txt,W/2,by-1.5*px);   // wet glint on top edges + plum bottom sliver

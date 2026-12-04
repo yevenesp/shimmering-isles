@@ -29,7 +29,7 @@ SFB.setScreen=function(s){
   app.classList.toggle('finish',s==='finish'); app.classList.toggle('studio',s==='studio');
   $('boutiqueUI').hidden=s!=='boutique'; $('studioUI').hidden=s!=='studio'; $('finishUI').hidden=s!=='finish';
   $('backLabel').textContent = s==='studio'?'Back to bouquet':'';
-  $('title').textContent = s==='studio'?'Art Studio': s==='finish'?'Your Bouquet':'Shimmering Flower Boutique';
+  $('title').textContent = s==='studio'?'Art Studio': s==='finish'?'Your Bouquet':'Mermaid Flower Shop';
   $('backBtn').setAttribute('aria-label', s==='studio'?'Back to bouquet': s==='finish'?'Keep arranging':'Back');
   SFB.syncJelly();
   if(s!=='boutique') SFB.Boutique.hideCue();

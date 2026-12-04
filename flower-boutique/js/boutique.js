@@ -296,9 +296,9 @@ B.savePicture=async function(){
   const blob=B._exportBlob;
   const touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
   if(touch && blob && navigator.canShare){
-    try{ const file=new File([blob],'shimmering-bouquet.png',{type:'image/png'}); if(navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'My Shimmering Bouquet'}); $('picMsg').textContent='Your bouquet picture is ready.'; $('picModal').hidden=false; return; } }catch(err){ /* fall through to preview */ }
+    try{ const file=new File([blob],'mermaid-bouquet.png',{type:'image/png'}); if(navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'My Shimmering Bouquet'}); $('picMsg').textContent='Your bouquet picture is ready.'; $('picModal').hidden=false; return; } }catch(err){ /* fall through to preview */ }
   }
-  if(!touch){ const a=document.createElement('a'); a.href=url; a.download='shimmering-bouquet.png'; document.body.appendChild(a); a.click(); a.remove(); $('picMsg').textContent='Saved "shimmering-bouquet.png" to your Downloads folder.'; }
+  if(!touch){ const a=document.createElement('a'); a.href=url; a.download='mermaid-bouquet.png'; document.body.appendChild(a); a.click(); a.remove(); $('picMsg').textContent='Saved "mermaid-bouquet.png" to your Downloads folder.'; }
   else $('picMsg').textContent='Press and hold the picture, then choose "Save to Photos".';
   $('picModal').hidden=false;
 };

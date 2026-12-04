@@ -1,4 +1,4 @@
-/* Shimmering Flower Boutique - core: namespace, state, storage, history */
+/* Mermaid Flower Shop - core: namespace, state, storage, history */
 (function(){
 'use strict';
 const SFB = window.SFB = window.SFB || {};
