@@ -276,7 +276,8 @@ R.layout = function(W,H,mode,ins){
   const bs=Math.max(W/RW,H/RH);
   let bx = cx - RW*bs/2; bx=Math.min(0,Math.max(W-RW*bs,bx));
   const by = (H-RH*bs)/2;
-  const counterY = by + 1080*bs;
+  // vase sits just in front of the table centre (room y 1220); 1154 + ~86px front offset ≈ 1240
+  const counterY = by + 1154*bs;
   const vaseCX = bx + RW*bs/2; // chandelier centre
   const baseY = counterY + Math.min(H*0.06, (H-counterY)*0.35);
   let s;
