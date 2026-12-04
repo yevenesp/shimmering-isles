@@ -1,0 +1,86 @@
+[
+ {
+  "id": "blush-satin",
+  "name": "Blush Satin",
+  "file": "assets/bows/blush-satin.webp",
+  "w": 420,
+  "h": 355,
+  "color": [
+   232,
+   160,
+   170
+  ]
+ },
+ {
+  "id": "petal-organza",
+  "name": "Petal Organza",
+  "file": "assets/bows/petal-organza.webp",
+  "w": 420,
+  "h": 345,
+  "color": [
+   205,
+   180,
+   215
+  ]
+ },
+ {
+  "id": "rose-silk",
+  "name": "Rose Silk",
+  "file": "assets/bows/rose-silk.webp",
+  "w": 330,
+  "h": 275,
+  "color": [
+   214,
+   112,
+   132
+  ]
+ },
+ {
+  "id": "champagne-velvet",
+  "name": "Champagne Velvet",
+  "file": "assets/bows/champagne-velvet.webp",
+  "w": 297,
+  "h": 338,
+  "color": [
+   222,
+   170,
+   140
+  ]
+ },
+ {
+  "id": "gold-lame",
+  "name": "Gold Lam\u00e9",
+  "file": "assets/bows/gold-lame.webp",
+  "w": 412,
+  "h": 303,
+  "color": [
+   214,
+   190,
+   130
+  ]
+ },
+ {
+  "id": "pink-gingham",
+  "name": "Pink Gingham",
+  "file": "assets/bows/pink-gingham.webp",
+  "w": 420,
+  "h": 338,
+  "color": [
+   236,
+   150,
+   165
+  ]
+ },
+ {
+  "id": "daisy-embroidered",
+  "name": "Daisy Ribbon",
+  "file": "assets/bows/daisy-embroidered.webp",
+  "w": 420,
+  "h": 336,
+  "color": [
+   236,
+   170,
+   150
+  ]
+ }
+]

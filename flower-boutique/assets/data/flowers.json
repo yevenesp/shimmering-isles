@@ -1,0 +1,1175 @@
+[
+ {
+  "id": "f00",
+  "name": "Ruby Peony",
+  "cat": "peonies",
+  "kind": "bloom",
+  "file": "assets/flowers/f00.webp",
+  "w": 242,
+  "h": 215,
+  "anchor": [
+   125.0,
+   206.0
+  ],
+  "head": [
+   132.50847547974413,
+   77.68448827292112
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   114,
+   106,
+   30
+  ]
+ },
+ {
+  "id": "f01",
+  "name": "Fuchsia Peony",
+  "cat": "peonies",
+  "kind": "bloom",
+  "file": "assets/flowers/f01.webp",
+  "w": 229,
+  "h": 211,
+  "anchor": [
+   119.0,
+   203.0
+  ],
+  "head": [
+   115.15335927367056,
+   72.15719844357977
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   116,
+   104,
+   32
+  ]
+ },
+ {
+  "id": "f02",
+  "name": "Peach Garden Rose",
+  "cat": "roses",
+  "kind": "bloom",
+  "file": "assets/flowers/f02.webp",
+  "w": 215,
+  "h": 217,
+  "anchor": [
+   101.0,
+   209.0
+  ],
+  "head": [
+   103.48077427477313,
+   75.31359177464198
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   135,
+   112,
+   31
+  ]
+ },
+ {
+  "id": "f03",
+  "name": "Pink Garden Rose",
+  "cat": "roses",
+  "kind": "bloom",
+  "file": "assets/flowers/f03.webp",
+  "w": 200,
+  "h": 215,
+  "anchor": [
+   106.0,
+   207.0
+  ],
+  "head": [
+   100.01265751890227,
+   75.62520302436292
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   131,
+   98,
+   39
+  ]
+ },
+ {
+  "id": "f04",
+  "name": "Cream Garden Rose",
+  "cat": "roses",
+  "kind": "bloom",
+  "file": "assets/flowers/f04.webp",
+  "w": 215,
+  "h": 210,
+  "anchor": [
+   107.0,
+   201.0
+  ],
+  "head": [
+   104.43991464510333,
+   72.06036612758311
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   109,
+   109,
+   40
+  ]
+ },
+ {
+  "id": "f05",
+  "name": "Lavender Garden Rose",
+  "cat": "roses",
+  "kind": "bloom",
+  "file": "assets/flowers/f05.webp",
+  "w": 174,
+  "h": 210,
+  "anchor": [
+   87.0,
+   201.0
+  ],
+  "head": [
+   93.03314326443336,
+   73.1735566642908
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   111,
+   118,
+   37
+  ]
+ },
+ {
+  "id": "f06",
+  "name": "Pink Protea",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f06.webp",
+  "w": 188,
+  "h": 213,
+  "anchor": [
+   97.0,
+   205.0
+  ],
+  "head": [
+   94.4547961015645,
+   74.04635804052322
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   126,
+   73,
+   33
+  ]
+ },
+ {
+  "id": "f07",
+  "name": "Cream Protea",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f07.webp",
+  "w": 171,
+  "h": 212,
+  "anchor": [
+   79.0,
+   203.0
+  ],
+  "head": [
+   83.49528261793455,
+   78.74534636634084
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   122,
+   106,
+   25
+  ]
+ },
+ {
+  "id": "f08",
+  "name": "White Orchid",
+  "cat": "statement",
+  "kind": "spray",
+  "file": "assets/flowers/f08.webp",
+  "w": 165,
+  "h": 214,
+  "anchor": [
+   50.0,
+   205.0
+  ],
+  "head": [
+   78.90939570527661,
+   75.73768659695058
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   126,
+   119,
+   42
+  ]
+ },
+ {
+  "id": "f09",
+  "name": "Pink Orchid Spray",
+  "cat": "statement",
+  "kind": "spray",
+  "file": "assets/flowers/f09.webp",
+  "w": 150,
+  "h": 205,
+  "anchor": [
+   49.0,
+   196.0
+  ],
+  "head": [
+   78.181251669189,
+   66.39312739250423
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   152,
+   118,
+   46
+  ]
+ },
+ {
+  "id": "f10",
+  "name": "Magenta Cymbidium",
+  "cat": "statement",
+  "kind": "spray",
+  "file": "assets/flowers/f10.webp",
+  "w": 189,
+  "h": 203,
+  "anchor": [
+   88.0,
+   195.0
+  ],
+  "head": [
+   96.69148030643039,
+   71.75439139518687
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   127,
+   118,
+   26
+  ]
+ },
+ {
+  "id": "f11",
+  "name": "Peach Calla",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f11.webp",
+  "w": 121,
+  "h": 196,
+  "anchor": [
+   36.0,
+   187.0
+  ],
+  "head": [
+   50.15365284509065,
+   52.61461138036259
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   181,
+   158,
+   58
+  ]
+ },
+ {
+  "id": "f12",
+  "name": "Plum Calla",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f12.webp",
+  "w": 127,
+  "h": 204,
+  "anchor": [
+   73.0,
+   195.0
+  ],
+  "head": [
+   74.67971639950679,
+   57.7962392108508
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   133,
+   131,
+   38
+  ]
+ },
+ {
+  "id": "f13",
+  "name": "Pink Dahlia",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f13.webp",
+  "w": 187,
+  "h": 203,
+  "anchor": [
+   97.0,
+   195.0
+  ],
+  "head": [
+   94.13048044106064,
+   71.2958781832502
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   134,
+   128,
+   38
+  ]
+ },
+ {
+  "id": "f14",
+  "name": "Lavender Mum",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f14.webp",
+  "w": 191,
+  "h": 202,
+  "anchor": [
+   99.0,
+   193.0
+  ],
+  "head": [
+   94.90124336225877,
+   69.34846522471183
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   123,
+   127,
+   38
+  ]
+ },
+ {
+  "id": "f15",
+  "name": "White Mum",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f15.webp",
+  "w": 183,
+  "h": 202,
+  "anchor": [
+   75.0,
+   193.0
+  ],
+  "head": [
+   90.76208370173887,
+   68.83348069554967
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   126,
+   127,
+   46
+  ]
+ },
+ {
+  "id": "f16",
+  "name": "Pincushion Protea",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f16.webp",
+  "w": 171,
+  "h": 201,
+  "anchor": [
+   82.0,
+   192.0
+  ],
+  "head": [
+   84.5162377795258,
+   73.78750421395662
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   124,
+   121,
+   30
+  ]
+ },
+ {
+  "id": "f17",
+  "name": "Marigold",
+  "cat": "fillers",
+  "kind": "bloom",
+  "file": "assets/flowers/f17.webp",
+  "w": 149,
+  "h": 199,
+  "anchor": [
+   67.0,
+   190.0
+  ],
+  "head": [
+   75.62616591002889,
+   66.10111432108955
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   118,
+   126,
+   42
+  ]
+ },
+ {
+  "id": "f18",
+  "name": "Pink Gerbera",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f18.webp",
+  "w": 165,
+  "h": 193,
+  "anchor": [
+   83.0,
+   185.0
+  ],
+  "head": [
+   83.31752080255075,
+   64.69220001555331
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   143,
+   138,
+   34
+  ]
+ },
+ {
+  "id": "f19",
+  "name": "Peach Gerbera",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f19.webp",
+  "w": 161,
+  "h": 193,
+  "anchor": [
+   77.0,
+   185.0
+  ],
+  "head": [
+   80.09710322317422,
+   64.30118319053447
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   136,
+   135,
+   42
+  ]
+ },
+ {
+  "id": "f20",
+  "name": "Orange Gerbera",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f20.webp",
+  "w": 151,
+  "h": 186,
+  "anchor": [
+   73.0,
+   178.0
+  ],
+  "head": [
+   74.97697368421052,
+   61.38186090225564
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   141,
+   138,
+   41
+  ]
+ },
+ {
+  "id": "f21",
+  "name": "Magenta Gerbera",
+  "cat": "statement",
+  "kind": "bloom",
+  "file": "assets/flowers/f21.webp",
+  "w": 147,
+  "h": 189,
+  "anchor": [
+   76.0,
+   180.0
+  ],
+  "head": [
+   72.97488605711096,
+   61.252348618733144
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   126,
+   127,
+   35
+  ]
+ },
+ {
+  "id": "f22",
+  "name": "Pink Carnation",
+  "cat": "fillers",
+  "kind": "bloom",
+  "file": "assets/flowers/f22.webp",
+  "w": 144,
+  "h": 188,
+  "anchor": [
+   67.0,
+   180.0
+  ],
+  "head": [
+   71.16798284098664,
+   59.55854538364044
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   102,
+   115,
+   50
+  ]
+ },
+ {
+  "id": "f23",
+  "name": "Peach Carnation",
+  "cat": "fillers",
+  "kind": "bloom",
+  "file": "assets/flowers/f23.webp",
+  "w": 146,
+  "h": 191,
+  "anchor": [
+   70.0,
+   183.0
+  ],
+  "head": [
+   71.74060730828616,
+   62.713244124206554
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   115,
+   124,
+   45
+  ]
+ },
+ {
+  "id": "f24",
+  "name": "Yellow Carnation",
+  "cat": "fillers",
+  "kind": "bloom",
+  "file": "assets/flowers/f24.webp",
+  "w": 146,
+  "h": 190,
+  "anchor": [
+   68.5,
+   181.0
+  ],
+  "head": [
+   71.13133761990092,
+   55.85601349214715
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   121,
+   133,
+   46
+  ]
+ },
+ {
+  "id": "f25",
+  "name": "Pink Stock Spike",
+  "cat": "statement",
+  "kind": "spike",
+  "file": "assets/flowers/f25.webp",
+  "w": 106,
+  "h": 233,
+  "anchor": [
+   50.0,
+   224.0
+  ],
+  "head": [
+   56.10635769459299,
+   88.39869281045752
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   142,
+   147,
+   50
+  ]
+ },
+ {
+  "id": "f26",
+  "name": "Burgundy Stock Spike",
+  "cat": "statement",
+  "kind": "spike",
+  "file": "assets/flowers/f26.webp",
+  "w": 122,
+  "h": 230,
+  "anchor": [
+   61.0,
+   222.0
+  ],
+  "head": [
+   63.40195381882771,
+   88.67069271758437
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   122,
+   130,
+   40
+  ]
+ },
+ {
+  "id": "f27",
+  "name": "Purple Larkspur",
+  "cat": "statement",
+  "kind": "spike",
+  "file": "assets/flowers/f27.webp",
+  "w": 104,
+  "h": 224,
+  "anchor": [
+   51.0,
+   216.0
+  ],
+  "head": [
+   45.085978169605376,
+   80.79462636439966
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   132,
+   128,
+   51
+  ]
+ },
+ {
+  "id": "f28",
+  "name": "Sky Delphinium",
+  "cat": "statement",
+  "kind": "spike",
+  "file": "assets/flowers/f28.webp",
+  "w": 93,
+  "h": 220,
+  "anchor": [
+   48.0,
+   212.0
+  ],
+  "head": [
+   45.495774141341485,
+   86.7647905053048
+  ],
+  "stemW": 6.0,
+  "stemColor": [
+   127,
+   131,
+   42
+  ]
+ },
+ {
+  "id": "f29",
+  "name": "Blue Delphinium",
+  "cat": "statement",
+  "kind": "spike",
+  "file": "assets/flowers/f29.webp",
+  "w": 117,
+  "h": 218,
+  "anchor": [
+   43.0,
+   210.0
+  ],
+  "head": [
+   63.25430267062315,
+   86.13234421364986
+  ],
+  "stemW": 7.0,
+  "stemColor": [
+   131,
+   139,
+   43
+  ]
+ },
+ {
+  "id": "f30",
+  "name": "Orange Ranunculus",
+  "cat": "fillers",
+  "kind": "bloom",
+  "file": "assets/flowers/f30.webp",
+  "w": 140,
+  "h": 178,
+  "anchor": [
+   68.0,
+   169.0
+  ],
+  "head": [
+   68.86243386243386,
+   60.52457912457913
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   135,
+   132,
+   39
+  ]
+ },
+ {
+  "id": "f31",
+  "name": "Pink Ranunculus",
+  "cat": "fillers",
+  "kind": "bloom",
+  "file": "assets/flowers/f31.webp",
+  "w": 139,
+  "h": 191,
+  "anchor": [
+   59.0,
+   182.0
+  ],
+  "head": [
+   68.88635433715221,
+   59.247647299509005
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   123,
+   134,
+   24
+  ]
+ },
+ {
+  "id": "f32",
+  "name": "Burgundy Scabiosa",
+  "cat": "fillers",
+  "kind": "bloom",
+  "file": "assets/flowers/f32.webp",
+  "w": 142,
+  "h": 194,
+  "anchor": [
+   49.0,
+   186.0
+  ],
+  "head": [
+   74.94031871680033,
+   63.78783460056244
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   100,
+   117,
+   29
+  ]
+ },
+ {
+  "id": "f33",
+  "name": "Lavender Scabiosa",
+  "cat": "fillers",
+  "kind": "bloom",
+  "file": "assets/flowers/f33.webp",
+  "w": 149,
+  "h": 195,
+  "anchor": [
+   81.0,
+   186.0
+  ],
+  "head": [
+   73.4571968674048,
+   65.92744621478082
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   145,
+   153,
+   51
+  ]
+ },
+ {
+  "id": "f34",
+  "name": "Craspedia",
+  "cat": "fillers",
+  "kind": "filler",
+  "file": "assets/flowers/f34.webp",
+  "w": 126,
+  "h": 207,
+  "anchor": [
+   54.0,
+   199.0
+  ],
+  "head": [
+   61.63191763191763,
+   58.7052767052767
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   109,
+   124,
+   44
+  ]
+ },
+ {
+  "id": "f35",
+  "name": "Echinops",
+  "cat": "fillers",
+  "kind": "filler",
+  "file": "assets/flowers/f35.webp",
+  "w": 136,
+  "h": 191,
+  "anchor": [
+   65.5,
+   183.0
+  ],
+  "head": [
+   70.25465490690186,
+   62.87820243595128
+  ],
+  "stemW": 9.0,
+  "stemColor": [
+   112,
+   129,
+   54
+  ]
+ },
+ {
+  "id": "f36",
+  "name": "Pink Waxflower",
+  "cat": "fillers",
+  "kind": "filler",
+  "file": "assets/flowers/f36.webp",
+  "w": 147,
+  "h": 206,
+  "anchor": [
+   73.0,
+   198.0
+  ],
+  "head": [
+   79.59272359777665,
+   75.01200101061141
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   102,
+   115,
+   29
+  ]
+ },
+ {
+  "id": "f37",
+  "name": "White Waxflower",
+  "cat": "fillers",
+  "kind": "filler",
+  "file": "assets/flowers/f37.webp",
+  "w": 145,
+  "h": 203,
+  "anchor": [
+   60.0,
+   194.0
+  ],
+  "head": [
+   70.62717970889177,
+   64.22784262862083
+  ],
+  "stemW": 6.0,
+  "stemColor": [
+   107,
+   126,
+   43
+  ]
+ },
+ {
+  "id": "f38",
+  "name": "Purple Limonium",
+  "cat": "fillers",
+  "kind": "filler",
+  "file": "assets/flowers/f38.webp",
+  "w": 179,
+  "h": 200,
+  "anchor": [
+   80.0,
+   193.0
+  ],
+  "head": [
+   88.26618345413647,
+   62.514871282179456
+  ],
+  "stemW": 7.0,
+  "stemColor": [
+   100,
+   117,
+   44
+  ]
+ },
+ {
+  "id": "f39",
+  "name": "Pink Astilbe",
+  "cat": "fillers",
+  "kind": "filler",
+  "file": "assets/flowers/f39.webp",
+  "w": 213,
+  "h": 206,
+  "anchor": [
+   112.0,
+   198.0
+  ],
+  "head": [
+   116.83510901883052,
+   83.47869177403369
+  ],
+  "stemW": 6.0,
+  "stemColor": [
+   140,
+   122,
+   36
+  ]
+ },
+ {
+  "id": "f40",
+  "name": "Cream Yarrow",
+  "cat": "fillers",
+  "kind": "filler",
+  "file": "assets/flowers/f40.webp",
+  "w": 179,
+  "h": 206,
+  "anchor": [
+   81.0,
+   198.0
+  ],
+  "head": [
+   89.40834896810506,
+   66.88302063789868
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   128,
+   125,
+   36
+  ]
+ },
+ {
+  "id": "f41",
+  "name": "Red Amaranthus",
+  "cat": "greenery",
+  "kind": "trailing",
+  "file": "assets/flowers/f41.webp",
+  "w": 129,
+  "h": 266,
+  "anchor": [
+   64.5,
+   39.92
+  ],
+  "head": [
+   62.74974781439139,
+   88.34961331540013
+  ],
+  "stemW": 6.0,
+  "stemColor": [
+   172,
+   33,
+   84
+  ]
+ },
+ {
+  "id": "f42",
+  "name": "Green Amaranthus",
+  "cat": "greenery",
+  "kind": "trailing",
+  "file": "assets/flowers/f42.webp",
+  "w": 160,
+  "h": 258,
+  "anchor": [
+   79.5,
+   38.959999999999994
+  ],
+  "head": [
+   82.05942638059426,
+   80.98805573988055
+  ],
+  "stemW": 8.0,
+  "stemColor": [
+   168,
+   166,
+   36
+  ]
+ },
+ {
+  "id": "f43",
+  "name": "Eucalyptus",
+  "cat": "greenery",
+  "kind": "green",
+  "file": "assets/flowers/f43.webp",
+  "w": 184,
+  "h": 259,
+  "anchor": [
+   114.0,
+   251.0
+  ],
+  "head": [
+   93.35170163992241,
+   98.06568506436254
+  ],
+  "stemW": 5.0,
+  "stemColor": [
+   118,
+   96,
+   50
+  ]
+ },
+ {
+  "id": "f44",
+  "name": "Pittosporum",
+  "cat": "greenery",
+  "kind": "green",
+  "file": "assets/flowers/f44.webp",
+  "w": 157,
+  "h": 265,
+  "anchor": [
+   67.0,
+   257.0
+  ],
+  "head": [
+   76.45966411028056,
+   93.9492282302689
+  ],
+  "stemW": 7.0,
+  "stemColor": [
+   124,
+   84,
+   40
+  ]
+ },
+ {
+  "id": "f45",
+  "name": "Burgundy Grass",
+  "cat": "greenery",
+  "kind": "green",
+  "file": "assets/flowers/f45.webp",
+  "w": 205,
+  "h": 250,
+  "anchor": [
+   107.0,
+   242.0
+  ],
+  "head": [
+   105.04380165289257,
+   91.25757575757575
+  ],
+  "stemW": 6.0,
+  "stemColor": [
+   147,
+   112,
+   47
+  ]
+ },
+ {
+  "id": "f46",
+  "name": "Fern",
+  "cat": "greenery",
+  "kind": "green",
+  "file": "assets/flowers/f46.webp",
+  "w": 191,
+  "h": 250,
+  "anchor": [
+   85.0,
+   242.0
+  ],
+  "head": [
+   99.68124503010337,
+   95.10485061910713
+  ],
+  "stemW": 5.0,
+  "stemColor": [
+   129,
+   144,
+   28
+  ]
+ },
+ {
+  "id": "f47",
+  "name": "Fan Palm",
+  "cat": "greenery",
+  "kind": "green",
+  "file": "assets/flowers/f47.webp",
+  "w": 186,
+  "h": 256,
+  "anchor": [
+   96.0,
+   248.0
+  ],
+  "head": [
+   90.75990432052623,
+   94.51465091941995
+  ],
+  "stemW": 7.0,
+  "stemColor": [
+   108,
+   129,
+   51
+  ]
+ },
+ {
+  "id": "f48",
+  "name": "Pampas",
+  "cat": "greenery",
+  "kind": "green",
+  "file": "assets/flowers/f48.webp",
+  "w": 174,
+  "h": 288,
+  "anchor": [
+   72.0,
+   279.0
+  ],
+  "head": [
+   83.98073650007737,
+   110.92395172520501
+  ],
+  "stemW": 7.0,
+  "stemColor": [
+   210,
+   172,
+   104
+  ]
+ },
+ {
+  "id": "f49",
+  "name": "Twigs",
+  "cat": "greenery",
+  "kind": "green",
+  "file": "assets/flowers/f49.webp",
+  "w": 149,
+  "h": 283,
+  "anchor": [
+   27.0,
+   276.0
+  ],
+  "head": [
+   68.19509594882729,
+   110.73400852878464
+  ],
+  "stemW": 7.0,
+  "stemColor": [
+   125,
+   75,
+   35
+  ]
+ },
+ {
+  "id": "f50",
+  "name": "Red Berries",
+  "cat": "greenery",
+  "kind": "green",
+  "file": "assets/flowers/f50.webp",
+  "w": 154,
+  "h": 253,
+  "anchor": [
+   38.0,
+   245.0
+  ],
+  "head": [
+   78.1066477070743,
+   86.30092428012797
+  ],
+  "stemW": 6.0,
+  "stemColor": [
+   151,
+   90,
+   48
+  ]
+ }
+]

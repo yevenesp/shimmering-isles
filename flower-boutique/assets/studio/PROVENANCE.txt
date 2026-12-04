@@ -1,0 +1,5 @@
+Button art in this folder is copied (resized to 160px) from the user's Art Mini Game project
+(Mermaid Art Studio, Godot 4.7.2; /workspace/mermaid-art-studio/assets/icons and assets/ui). Source project was read, not modified.
+Pearl buttons: undo, redo, trash, b_round, b_fine, b_crayon, b_watercolor, b_glitter, t_eraser, size_1..size_4, stickers.
+Clay color ball + gloss: clay_ball.png, clay_ball_gloss.png (colors are tinted at runtime like the Art Mini Game does).
+The Pearl Back button is NOT from here; it remains assets/ui/pearl-back.png.
