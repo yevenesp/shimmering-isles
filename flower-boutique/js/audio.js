@@ -48,6 +48,7 @@ A.ribbon = function(){ if(!ready()) return; const t=A.ctx.currentTime;
 };
 A.paint = function(){ if(!ready()) return; const t=A.ctx.currentTime; noise(t,0.22,{freq:1400,q:0.5,gain:0.025,type:'lowpass'}); };
 A.stamp = function(){ if(!ready()) return; const t=A.ctx.currentTime; tone(784,t,0.15,{gain:0.05}); tone(1175,t+0.05,0.2,{gain:0.03}); };
+A.poof = function(){ if(!ready()) return; const t=A.ctx.currentTime; tone(880,t,0.08,{gain:0.035}); tone(587,t+0.05,0.12,{gain:0.035}); tone(1320,t+0.12,0.1,{gain:0.02}); tone(1760,t+0.17,0.12,{gain:0.015}); };
 A.remove = function(){ if(!ready()) return; const t=A.ctx.currentTime; tone(660,t,0.12,{gain:0.04}); tone(440,t+0.06,0.16,{gain:0.035}); };
 A.sparkle = function(){ if(!ready()) return; const t=A.ctx.currentTime; [2093,2637,3136,3951,4186].forEach((f,i)=>tone(f,t+i*0.045,0.35,{gain:0.018})); };
 A.musicBox = function(){ if(!ready()) return; const t=A.ctx.currentTime+0.05;

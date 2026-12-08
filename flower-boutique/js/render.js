@@ -258,7 +258,7 @@ R.drawBouquet = function(ctx,opts){
   st.stems.forEach(s=>{ if(s.shimmer) R.drawShimmer(ctx,s,v,R.time,opts.static||SFB.reducedMotion); });
   // selection marker
   if(opts.selected){ const s=st.stems.find(q=>q.id===opts.selected); if(s){ const g=R.stemGeom(s,v); const hp=R.headPoint(s,v); const rr=Math.min(g.f.w,g.f.h)*g.fs*0.36;
-      ctx.save(); ctx.setLineDash([7,6]); ctx.lineDashOffset=-R.time*20; ctx.strokeStyle='rgba(255,250,225,1)'; ctx.lineWidth=4; ctx.shadowColor='rgba(150,90,30,0.9)'; ctx.shadowBlur=5; ctx.beginPath(); ctx.arc(hp[0],hp[1],rr,0,TAU); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.setLineDash([9,6]); ctx.lineDashOffset=-R.time*20; ctx.lineWidth=12; ctx.strokeStyle='rgba(255,196,70,0.55)'; ctx.shadowColor='rgba(255,200,80,0.95)'; ctx.shadowBlur=22; ctx.beginPath(); ctx.arc(hp[0],hp[1],rr+3,0,TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth=6; ctx.strokeStyle='rgba(196,132,30,0.95)'; ctx.shadowBlur=4; ctx.beginPath(); ctx.arc(hp[0],hp[1],rr,0,TAU); ctx.stroke(); ctx.setLineDash([9,6]); ctx.lineWidth=3.5; ctx.strokeStyle='rgba(255,252,236,1)'; ctx.shadowBlur=2; ctx.beginPath(); ctx.arc(hp[0],hp[1],rr,0,TAU); ctx.stroke(); ctx.restore();
       ctx.save(); ctx.strokeStyle='rgba(255,240,190,0.95)'; ctx.lineWidth=2.5; ctx.shadowColor='rgba(170,110,40,0.8)'; ctx.shadowBlur=6; ctx.beginPath(); ctx.ellipse(g.P[0],g.P[1],9,4.5,0,0,TAU); ctx.stroke(); ctx.restore(); } }
 };
 R.bouquetBounds = function(){

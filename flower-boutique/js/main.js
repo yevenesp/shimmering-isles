@@ -27,7 +27,7 @@ SFB.syncJelly=function(){ document.querySelectorAll('.jelly-title,.jelly-heading
 SFB.setScreen=function(s){
   SFB.ui.screen=s;
   app.classList.toggle('finish',s==='finish'); app.classList.toggle('studio',s==='studio');
-  $('boutiqueUI').hidden=s!=='boutique'; $('studioUI').hidden=s!=='studio'; $('finishUI').hidden=s!=='finish';
+  $('boutiqueUI').hidden=s!=='boutique'; $('studioUI').hidden=s!=='studio'; $('finishUI').hidden=s!=='finish'; $('deleteBtn').hidden=s!=='boutique';
   $('backLabel').textContent = s==='studio'?'Back to bouquet':'';
   $('title').textContent = s==='studio'?'Art Studio': s==='finish'?'Your Bouquet':'Mermaid Flower Shop';
   $('backBtn').setAttribute('aria-label', s==='studio'?'Back to bouquet': s==='finish'?'Keep arranging':'Back');
@@ -37,7 +37,8 @@ SFB.setScreen=function(s){
   SFB.History.floor = s==='studio'? SFB.History.floor : 0;
   computeLayout(); SFB.updateUndo(); SFB.scheduleSave(); dirty=true;
 };
-SFB.updateUndo=function(){ $('undoBtn').disabled=!SFB.History.canUndo(); $('redoBtn').disabled=!SFB.History.canRedo(); };
+SFB.updateDelete=function(){ const b=$('deleteBtn'); const on=SFB.ui.screen==='boutique' && !!SFB.Boutique.selectedStem(); if(b.disabled===on){ b.disabled=!on; b.classList.toggle('ready',on); b.setAttribute('aria-label',on?'Delete selected flower':'Delete (tap a flower first)'); } };
+SFB.updateUndo=function(){ SFB.updateDelete(); $('undoBtn').disabled=!SFB.History.canUndo(); $('redoBtn').disabled=!SFB.History.canRedo(); };
 function updateMute(){ const m=A.muted; $('muteBtn').classList.toggle('muted',m); $('muteBtn').setAttribute('aria-label',m?'Sound off':'Sound on'); $('muteBtn').setAttribute('aria-pressed',m?'true':'false'); }
 
 function frame(now){
@@ -54,6 +55,7 @@ function draw(){
   if(SFB.ui.screen==='studio'){ SFB.Studio.draw(ctx,dpr); return; }
   if(SFB.ui.screen==='finish'){ computeLayout(); }
   const L=V.L; ctx.setTransform(dpr*L.stage.s,0,0,dpr*L.stage.s,dpr*L.stage.x,dpr*L.stage.y);
+  SFB.updateDelete();
   R.drawBouquet(ctx,{selected:SFB.ui.screen==='boutique'?SFB.ui.selected:null});
   R.drawParticles(ctx);
   // keep the reserved top-left corner free of scene effects
@@ -71,6 +73,8 @@ async function boot(){
   SFB.Boutique.init(); SFB.Studio.init();
   SFB.History.reset();
   // top bar
+  $('deleteImg').src=AS.src('assets/studio/trash.webp');
+  $('deleteBtn').addEventListener('click',()=>{ A.init(); SFB.Boutique.deleteSelected(); });
   $('undoBtn').addEventListener('click',()=>{ if(SFB.History.undo()){ A.tap(); R.invalidate(); } });
   $('redoBtn').addEventListener('click',()=>{ if(SFB.History.redo()){ A.tap(); R.invalidate(); } });
   $('muteBtn').addEventListener('click',()=>{ A.init(); A.setMuted(!A.muted); updateMute(); if(!A.muted) A.tap(); });

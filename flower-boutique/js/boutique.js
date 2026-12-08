@@ -265,8 +265,16 @@ function bindAdjust(){
   const layer=d=>{ const st=SFB.state, s=B.selectedStem(); if(!s) return; const i=st.stems.indexOf(s), j=i+d; if(j<0||j>=st.stems.length) return; st.stems.splice(i,1); st.stems.splice(j,0,s); A.tap(); SFB.History.commit('layer'); };
   $('layerBack').addEventListener('click',()=>layer(-1)); $('layerFront').addEventListener('click',()=>layer(1));
   $('shimmerToggle').addEventListener('click',()=>{ const s=B.selectedStem(); if(!s) return; s.shimmer=!s.shimmer; if(s.shimmer) A.sparkle(); else A.tap(); SFB.History.commit('shimmer'); });
-  $('removeStem').addEventListener('click',()=>{ const st=SFB.state, s=B.selectedStem(); if(!s) return; const hp=R.headPoint(s,vase()); st.stems.splice(st.stems.indexOf(s),1); SFB.ui.selected=null; A.remove(); R.burst(hp[0],hp[1],6,60); SFB.History.commit('remove'); });
+  $('removeStem').addEventListener('click',()=>B.deleteSelected());
 }
+
+// delete ONLY the selected stem (never falls back to the newest one)
+B.deleteSelected=function(){
+  const st=SFB.state, s=B.selectedStem(); if(SFB.ui.screen!=='boutique' || !s) return false;
+  const hp=R.headPoint(s,vase()); st.stems.splice(st.stems.indexOf(s),1); SFB.ui.selected=null;
+  A.poof(); R.burst(hp[0],hp[1],14,110); SFB.History.commit('delete');
+  B.updateAdjust(); SFB.updateDelete(); SFB.saveNow&&SFB.saveNow(); SFB.requestRender(); return true;
+};
 
 /* ---------- first-run cue ---------- */
 B.showCue=function(){
