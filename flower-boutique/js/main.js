@@ -17,7 +17,7 @@ function resize(){
 }
 function computeLayout(){
   const V=SFB.view; if(!AS.room) return;
-  const done=()=>{ const g=R.chainGeom(V.L), key=[Math.round(g.x*10),g.k.toFixed(4),V.barH,V.dpr].join(); if(key!==V.chainKey){ V.chainKey=key; R.drawBarChain($('barChain'),V.L,V.barH); } };
+  const done=()=>{ const g=R.chainGeom(V.L), key=[Math.round(g.x*10),Math.round(g.y1*10),g.k.toFixed(4),V.barH,V.dpr].join(); if(key!==V.chainKey){ V.chainKey=key; R.drawBarChain($('barChain'),V.L,V.barH); } };
   if(SFB.ui.screen==='finish'){ V.L=R.layout(V.W,V.H,'fit',{top:V.barH+8,left:0,right:0}); done(); return; }
   if(SFB.ui.screen==='studio'){ V.L=R.layout(V.W,V.H,'work',{top:V.barH+6,left:0,right:0}); done(); return; }
   const lp=$('materials').getBoundingClientRect(), rp=$('options').getBoundingClientRect();
@@ -27,7 +27,7 @@ SFB.syncJelly=function(){ document.querySelectorAll('.jelly-title,.jelly-heading
 SFB.setScreen=function(s){
   SFB.ui.screen=s;
   app.classList.toggle('finish',s==='finish'); app.classList.toggle('studio',s==='studio');
-  $('boutiqueUI').hidden=s!=='boutique'; $('studioUI').hidden=s!=='studio'; $('finishUI').hidden=s!=='finish'; $('deleteBtn').hidden=s!=='boutique';
+  $('boutiqueUI').hidden=s!=='boutique'; $('studioUI').hidden=s!=='studio'; $('finishUI').hidden=s!=='finish'; $('deleteBtn').hidden=s!=='boutique'; $('historyGroup').hidden=s!=='boutique'; $('finishBtn').hidden=s!=='boutique';
   $('backLabel').textContent = s==='studio'?'Back to bouquet':'';
   $('title').textContent = s==='studio'?'Art Studio': s==='finish'?'Your Bouquet':'Mermaid Flower Shop';
   $('backBtn').setAttribute('aria-label', s==='studio'?'Back to bouquet': s==='finish'?'Keep arranging':'Back');
@@ -38,7 +38,7 @@ SFB.setScreen=function(s){
   computeLayout(); SFB.updateUndo(); SFB.scheduleSave(); dirty=true;
 };
 SFB.updateDelete=function(){ const b=$('deleteBtn'); const on=SFB.ui.screen==='boutique' && !!SFB.Boutique.selectedStem(); if(b.disabled===on){ b.disabled=!on; b.classList.toggle('ready',on); b.setAttribute('aria-label',on?'Delete selected flower':'Delete (tap a flower first)'); } };
-SFB.updateUndo=function(){ SFB.updateDelete(); $('undoBtn').disabled=!SFB.History.canUndo(); $('redoBtn').disabled=!SFB.History.canRedo(); };
+SFB.updateUndo=function(){ SFB.updateDelete(); const cu=!SFB.History.canUndo(), cr=!SFB.History.canRedo(); $('undoBtn').disabled=cu; $('redoBtn').disabled=cr; $('bqUndoBtn').disabled=cu; $('bqRedoBtn').disabled=cr; };
 function updateMute(){ const m=A.muted; $('muteBtn').classList.toggle('muted',m); $('muteBtn').setAttribute('aria-label',m?'Sound off':'Sound on'); $('muteBtn').setAttribute('aria-pressed',m?'true':'false'); }
 
 function frame(now){
@@ -58,6 +58,11 @@ function draw(){
   SFB.updateDelete();
   R.drawBouquet(ctx,{selected:SFB.ui.screen==='boutique'?SFB.ui.selected:null});
   R.drawParticles(ctx);
+  if(SFB.ui.screen==='finish' && SFB.FinishNote){
+    const fa=$('finishUI').hidden?null:document.querySelector('.finish-actions');
+    const fr=fa?fa.getBoundingClientRect():null;
+    SFB.FinishNote.draw(ctx,V.W,V.H,L,{bottomTop:fr?fr.top:null});
+  }
   // keep the reserved top-left corner free of scene effects
   ctx.setTransform(dpr,0,0,dpr,0,0);
 }
@@ -75,8 +80,12 @@ async function boot(){
   // top bar
   $('deleteImg').src=AS.src('assets/studio/trash.webp');
   $('deleteBtn').addEventListener('click',()=>{ A.init(); SFB.Boutique.deleteSelected(); });
-  $('undoBtn').addEventListener('click',()=>{ if(SFB.History.undo()){ A.tap(); R.invalidate(); } });
-  $('redoBtn').addEventListener('click',()=>{ if(SFB.History.redo()){ A.tap(); R.invalidate(); } });
+  const doUndo=()=>{ A.init(); if(SFB.History.undo()){ A.tap(); SFB.Boutique.updateAdjust(); SFB.updateUndo(); R.invalidate(); } };
+  const doRedo=()=>{ A.init(); if(SFB.History.redo()){ A.tap(); SFB.Boutique.updateAdjust(); SFB.updateUndo(); R.invalidate(); } };
+  $('undoBtn').addEventListener('click',doUndo); $('bqUndoBtn').addEventListener('click',doUndo);
+  $('redoBtn').addEventListener('click',doRedo); $('bqRedoBtn').addEventListener('click',doRedo);
+  $('bqUndoBtn').querySelector('img').src=AS.src('assets/studio/undo.webp');
+  $('bqRedoBtn').querySelector('img').src=AS.src('assets/studio/redo.webp');
   $('muteBtn').addEventListener('click',()=>{ A.init(); A.setMuted(!A.muted); updateMute(); if(!A.muted) A.tap(); });
   $('backBtn').addEventListener('click',()=>{
     A.init();

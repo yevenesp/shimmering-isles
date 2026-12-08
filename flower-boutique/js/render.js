@@ -294,7 +294,6 @@ R.layout = function(W,H,mode,ins){
 };
 /* chandelier chain: drawn in code from the very top edge of the screen down to the chandelier's finial (room image px) */
 SFB.ROOM = { chainX:1277, chainY:219, W:2560, H:1440 };
-R.chainGeom = function(L){ const k=L.bg.s; return { x:L.bg.x+SFB.ROOM.chainX*k, y1:L.bg.y+SFB.ROOM.chainY*k, k }; };
 R.drawChain = function(ctx,g,yTop,yBot){
   const k=g.k, p=30*k, w=15*k; let i=0;
   ctx.save(); ctx.beginPath(); ctx.rect(g.x-w*2,yTop,w*4,yBot-yTop); ctx.clip();
@@ -314,9 +313,15 @@ R.drawChain = function(ctx,g,yTop,yBot){
 R.drawRoom = function(ctx,L,dpr){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-  ctx.drawImage(AS.room,L.bg.x,L.bg.y,AS.room.width*L.bg.s,AS.room.height*L.bg.s);
+  const fin=R.finishRoom();
+  const room=fin?AS.roomFinish:AS.room;
+  ctx.drawImage(room,L.bg.x,L.bg.y,room.width*L.bg.s,room.height*L.bg.s);
   const g=R.chainGeom(L); R.drawChain(ctx,g,0,g.y1+4*g.k);
 };
+/* finished view only: the chandelier hangs 2 chain links higher (room image with the chandelier raised by 47 room px) */
+R.FINISH_RAISE = 47;          // room px; one chain link = 30*0.78 = 23.4 room px
+R.finishRoom = function(){ return !!(AS.roomFinish && (R.exporting || (SFB.ui && SFB.ui.screen==='finish'))); };
+R.chainGeom = function(L){ const k=L.bg.s; return { x:L.bg.x+SFB.ROOM.chainX*k, y1:L.bg.y+(SFB.ROOM.chainY-(R.finishRoom()?R.FINISH_RAISE:0))*k, k }; };
 // the same chain redrawn on a small canvas that sits inside the top bar (so it visibly runs up through the bar to the page edge)
 R.drawBarChain = function(cvs,L,barH){
   const g=R.chainGeom(L), W=Math.ceil(60*g.k)+8, dpr=SFB.view.dpr;
@@ -332,22 +337,15 @@ R.toScreen = (L,x,y)=>[L.stage.x+x*L.stage.s, L.stage.y+y*L.stage.s];
 R.renderExport = function(W,H){
   const c=document.createElement('canvas'); c.width=W; c.height=H; const ctx=c.getContext('2d');
   const L=R.layout(W,H,'fit',{top:H*0.06,bottom:0});
+  R.exporting=true;   // saved picture uses the finished-view room (chandelier raised 2 links)
+  try{
   R.drawRoom(ctx,L,1);
   ctx.setTransform(L.stage.s,0,0,L.stage.s,L.stage.x,L.stage.y);
   R.drawBouquet(ctx,{static:true});
   ctx.setTransform(1,0,0,1,0,0);
-  // caption: gold-jelly lettering (honey-gold body, bronze glow low in the letters, crisp glints, soft shadow)
-  const fs=Math.round(H*0.04), txt='Mermaid Flower Shop', ty=Math.round(H*0.965), px=H/900;
-  const lc=document.createElement('canvas'); lc.width=W; lc.height=Math.round(fs*1.8); const l=lc.getContext('2d'); const by=Math.round(fs*1.15); // baseline inside the strip
-  l.font=`700 ${fs}px "Newsreader", Georgia, serif`; l.textAlign='center'; l.textBaseline='alphabetic';
-  l.fillStyle='rgba(255,246,206,0.97)'; l.shadowColor='rgba(255,206,104,0.7)'; l.shadowOffsetY=3.6*px; l.shadowBlur=0; l.fillText(txt,W/2,by-1.5*px);   // wet glint on top edges + plum bottom sliver
-  l.shadowColor='transparent'; l.save(); l.globalCompositeOperation='destination-out'; l.fillText(txt,W/2,by); l.restore();                          // body knocks out all but the slivers
-  const body=l.createLinearGradient(0,by-fs*0.8,0,by+fs*0.22); [[0,'#f0b43e'],[0.28,'#dd9a22'],[0.56,'#c27a0f'],[0.82,'#9a5a08'],[1,'#6e3a04']].forEach(([o,c])=>body.addColorStop(o,c));
-  l.fillStyle='#5c3406'; [[1,0],[-1,0],[0,1.4],[1,1],[-1,1],[0,-0.2]].forEach(([a,b])=>l.fillText(txt,W/2+a*1.2*px*1.6,by+b*1.2*px*1.6)); // bronze outline (offset copies)
-  l.fillStyle=body; l.fillText(txt,W/2,by);
-  l.save(); l.globalCompositeOperation='source-atop'; l.fillStyle='rgba(255,248,214,0.97)';           // tiny specular dots, only on the letters
-  const m=l.measureText(txt).width, x0=W/2-m/2; [0.06,0.19,0.36,0.52,0.68,0.84,0.94].forEach((f,k)=>{ l.beginPath(); l.arc(x0+m*f,by-fs*(0.42+(k%2?0.05:0)),(k%2?1.0:1.3)*px*1.6,0,TAU); l.fill(); }); l.restore();
-  ctx.save(); ctx.shadowColor='rgba(84,44,8,0.5)'; ctx.shadowBlur=3.5*px*1.6; ctx.shadowOffsetY=3*px*1.6; ctx.drawImage(lc,0,ty-by); ctx.restore();
+  // gift note + small-print credit (finished view); styling lives in js/finish-note.js
+  SFB.FinishNote.draw(ctx,W,H,L,{});
+  } finally { R.exporting=false; }
   return c;
 };
 })();

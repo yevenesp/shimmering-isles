@@ -22,7 +22,7 @@ async function loadJSON(name){
 const STUDIO_KEYS=['undo','redo','trash','b_round','b_fine','b_crayon','b_watercolor','b_glitter','t_eraser','size_1','size_2','size_3','size_4','stickers'].map(k=>'assets/studio/'+k+'.webp').concat(['assets/studio/clay_ball.png','assets/studio/clay_ball_gloss.png']);
 AS.load = async function(progress){
   AS.vases = await loadJSON('vases'); AS.flowers = await loadJSON('flowers'); AS.bows = await loadJSON('bows');
-  const keys = ['assets/room/room.jpg','assets/ui/pearl-back.png','assets/ui/stamp-rose.png'].concat(STUDIO_KEYS)
+  const keys = ['assets/room/room.jpg','assets/room/room-finish.jpg','assets/ui/pearl-back.png','assets/ui/stamp-rose.png'].concat(STUDIO_KEYS)
     .concat(AS.vases.map(v=>v.file), AS.flowers.map(f=>f.file), AS.bows.map(b=>b.file));
   let done=0;
   await Promise.all(keys.map(k=>loadImage(k).then(im=>{ AS.img[k]=im; done++; progress && progress(done/keys.length); })));
@@ -30,6 +30,7 @@ AS.load = async function(progress){
   AS.bows.forEach(b=>{ AS.bowById[b.id]=b; b.img=AS.img[b.file]; });
   AS.vases.forEach(v=>{ v.img=AS.img[v.file]; prepareVase(v); });
   AS.room = AS.img['assets/room/room.jpg'];
+  AS.roomFinish = AS.img['assets/room/room-finish.jpg'];
   AS.stampRose = AS.img['assets/ui/stamp-rose.png'];
 };
 function alphaMask(img,w,h){

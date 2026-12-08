@@ -59,14 +59,7 @@ button:focus-visible{outline:calc(3*var(--u)) solid #fff3c6;outline-offset:calc(
 .bar-right{margin-left:auto;display:flex;gap:calc(6*var(--u))}
 .text-btn{display:flex;align-items:center;gap:calc(6*var(--u));height:calc(56*var(--u));padding:0 calc(14*var(--u));border-radius:calc(28*var(--u));color:#fff;font-weight:700;font-size:calc(18*var(--u));text-shadow:0 calc(1*var(--u)) calc(2*var(--u)) rgba(100,40,40,.45)}
 .text-btn:disabled{opacity:.45;cursor:default}
-.pearl-del{display:flex;align-items:center;gap:calc(10*var(--u));height:calc(100*var(--u));min-width:calc(100*var(--u));border-radius:calc(52*var(--u));align-self:flex-start;margin-top:calc(4*var(--u));position:relative;z-index:2;transition:filter .18s,opacity .18s}
-.pearl-del[hidden]{display:none!important}
-.pearl-del img{width:calc(100*var(--u));height:calc(100*var(--u));display:block;pointer-events:none;filter:drop-shadow(0 calc(3*var(--u)) calc(5*var(--u)) rgba(90,30,30,.4))}
-.pearl-del .del-label{font-weight:800;font-size:calc(22*var(--u));color:#fff;text-shadow:0 calc(1*var(--u)) calc(2*var(--u)) rgba(100,40,40,.5);transform:translateY(calc(-14*var(--u)));pointer-events:none}
-.pearl-del:disabled{filter:grayscale(1) brightness(1.05);opacity:.42;cursor:default}
-.pearl-del:not(:disabled):active img{transform:scale(.92)}
-.pearl-del.ready img{animation:delPop .35s ease-out}
-@keyframes delPop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
 .text-btn:not(:disabled):active,.icon-btn:active{background:rgba(255,255,255,.18)}
 
 /* ---------- glass panels ---------- */
@@ -87,7 +80,7 @@ button:focus-visible{outline:calc(3*var(--u)) solid #fff3c6;outline-offset:calc(
 .opt-page{display:none;flex-direction:column;min-height:0;flex:1}
 .opt-page.active{display:flex}
 .scroll-area{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(4*var(--u)) calc(2*var(--u)) calc(8*var(--u));touch-action:pan-y}
-.cat-tabs{display:flex;flex-wrap:wrap;gap:calc(6*var(--u));margin:0 0 calc(8*var(--u))}
+.cat-tabs{display:flex;flex-wrap:wrap;gap:calc(12*var(--u)) calc(14*var(--u));margin:0 0 calc(8*var(--u))}
 .cat-tab{padding:calc(8*var(--u)) calc(12*var(--u));min-height:calc(40*var(--u));border-radius:calc(20*var(--u));font-weight:800;font-size:calc(15*var(--u));background:rgba(255,255,255,.5);border:calc(1.5*var(--u)) solid rgba(255,255,255,.7);color:var(--ink-soft)}
 .cat-tab.selected{background:linear-gradient(180deg,#e9a29b,#cf7f79);color:#fff;border-color:#fff;text-shadow:0 calc(1*var(--u)) calc(1*var(--u)) rgba(100,30,30,.4)}
 #flowerGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(86*var(--u)),1fr));gap:calc(8*var(--u));align-content:start}
@@ -126,7 +119,7 @@ input[type=range]::-moz-range-track{height:calc(12*var(--u));border-radius:calc(
 input[type=range]::-moz-range-thumb{width:calc(34*var(--u));height:calc(34*var(--u));border-radius:calc(17*var(--u));background:#fff6ec;border:calc(2.5*var(--u)) solid #d4a24f}
 
 /* ---------- bottom buttons ---------- */
-#bottomBar{position:absolute;bottom:clamp(calc(14*var(--u)),3vh,calc(28*var(--u)));left:50%;transform:translateX(-50%);display:flex;gap:calc(18*var(--u));z-index:4;align-items:center}
+#bottomBar{position:absolute;bottom:clamp(calc(22*var(--u)),3.4vh,calc(36*var(--u)));left:50%;transform:translateX(-50%);display:flex;gap:calc(18*var(--u));z-index:4;align-items:center}
 .secondary-btn{display:inline-flex;align-items:center;gap:calc(10*var(--u));min-height:calc(60*var(--u));padding:0 calc(26*var(--u));border-radius:calc(32*var(--u));font-weight:800;font-size:calc(19*var(--u));color:var(--ink);text-decoration:none;
   background:rgba(255,248,242,.78);border:calc(2*var(--u)) solid rgba(255,255,255,.9);box-shadow:0 calc(6*var(--u)) calc(16*var(--u)) rgba(120,50,45,.22);-webkit-backdrop-filter:blur(calc(12*var(--u)));backdrop-filter:blur(calc(12*var(--u)))}
 .secondary-btn.inactive{opacity:.7}
@@ -208,3 +201,38 @@ svg[width="24"]{width:calc(24*var(--u));height:calc(24*var(--u))}
 svg[width="26"]{width:calc(26*var(--u));height:calc(26*var(--u))}
 svg[width="28"]{width:calc(28*var(--u));height:calc(28*var(--u))}
 svg[width="30"]{width:calc(30*var(--u));height:calc(30*var(--u))}
+
+/* ---------- bottom medallions: Undo / Redo / Delete (pearl medallions like the Back button) ---------- */
+#bottomBar{align-items:center}
+.medallion-group{display:flex;align-items:center;gap:calc(10*var(--u));margin-left:calc(8*var(--u))}
+.medallion{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(84*var(--u));height:calc(84*var(--u));padding:0;border-radius:50%;flex:none;transition:filter .18s,opacity .18s}
+.medallion.pearl-del{margin-left:calc(16*var(--u))}
+.medallion img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 calc(3*var(--u)) calc(5*var(--u)) rgba(90,30,30,.4))}
+.medallion .med-label{position:absolute;left:50%;top:calc(100% - 4*var(--u));transform:translateX(-50%);font-family:"Nunito",sans-serif;font-weight:900;font-size:calc(15*var(--u));color:#fff;
+  padding:calc(1*var(--u)) calc(9*var(--u)) calc(2*var(--u));border-radius:calc(12*var(--u));background:rgba(150,72,68,.82);box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) rgba(90,30,30,.35);
+  text-shadow:0 calc(1*var(--u)) calc(1*var(--u)) rgba(90,30,30,.5);pointer-events:none;white-space:nowrap;line-height:1.25}
+.medallion:disabled{filter:grayscale(1) brightness(1.04);opacity:.45;cursor:default}
+.medallion:not(:disabled):active img{transform:scale(.92)}
+.medallion.ready img{animation:delPop .35s ease-out}
+@keyframes delPop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+/* ---------- Finish bouquet moved to the top-right of the top bar ---------- */
+#topbar #finishBtn{align-self:center;min-height:calc(62*var(--u));margin-top:0}
+#app.studio #topbar #finishBtn{display:none}
+
+/* ---------- Finish bouquet: same colours and font as Adjust stem ---------- */
+#finishBtn.primary-btn{background:rgba(255,248,242,.78);box-shadow:0 calc(6*var(--u)) calc(16*var(--u)) rgba(120,50,45,.22);-webkit-backdrop-filter:blur(calc(12*var(--u)));backdrop-filter:blur(calc(12*var(--u)))}
+#finishBtn .adjust-style{font-family:"Nunito","Avenir Next","Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:calc(19*var(--u));color:var(--ink);line-height:1.1}
+#finishBtn .arrow{display:none}
+
+/* ---------- game title: Adjust-stem font, bold, white, soft shadow, no plate ---------- */
+#title.plain-title,#loader .plain-title{font-family:"Nunito","Avenir Next","Helvetica Neue",Arial,sans-serif;font-weight:900;color:#fff;filter:none;
+  text-shadow:0 calc(2*var(--u)) calc(5*var(--u)) rgba(110,40,40,.55),0 calc(1*var(--u)) 0 rgba(120,45,40,.35);letter-spacing:.3px}
+#title.plain-title::before,#title.plain-title::after,#loader .plain-title::before,#loader .plain-title::after{content:none}
+
+/* ---------- pearl-string border (string of pearls like the Back button rim) ---------- */
+.pearl-rim{position:relative}
+.pearl-rim>.pearl-ring{position:absolute;pointer-events:none;z-index:3;display:block}
+
+#topbar #finishBtn{min-height:calc(54*var(--u));padding-top:0;padding-bottom:0}
+#topbar #finishBtn .adjust-style{font-size:calc(20*var(--u))}
