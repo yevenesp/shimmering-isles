@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="preload" as="image" href="assets/bg.jpg">
+<link rel="stylesheet" href="access/access.css">
 <style>
 @font-face{font-family:"Cherry Bomb One";src:url(assets/font/CherryBombOne-Regular.latin-subset.ttf) format("truetype");font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -99,7 +100,7 @@ GAMES.forEach(function(g,i){
   var d=document.createElement('button'); d.setAttribute('aria-label',g.name); d.addEventListener('click',function(){spinTo(i)}); dotsEl.appendChild(d); dots.push(d);
 });
 function mod(a,n){return ((a%n)+n)%n}
-function openGame(){ try{sessionStorage.setItem('si.sel',GAMES[sel].slug)}catch(e){} location.href=GAMES[sel].slug+'/'; }
+function openGame(){ try{sessionStorage.setItem('si.sel',GAMES[sel].slug)}catch(e){} if(window.SIAccess&&!SIAccess.consumePlay()) return; location.href=GAMES[sel].slug+'/'; }
 playBtn.addEventListener('click',function(e){e.preventDefault(); openGame();});
 function layout(){
   var W=stage.clientWidth, H=stage.clientHeight, port=H>W;
@@ -147,7 +148,7 @@ nextB.addEventListener('click',function(){spin(1)});
 document.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft'){spin(-1);e.preventDefault();} else if(e.key==='ArrowRight'){spin(1);e.preventDefault();} else if(e.key==='Enter'){openGame();e.preventDefault();} });
 // swipe / drag
 var sx=null, sy=0, basePos=0, dragMoved=false, lastX=0, lastT=0, vel=0;
-stage.addEventListener('pointerdown',function(e){ if(e.target.closest('.arrow,.play,.dots')) return; if(e.clientX<110 && e.clientY<110) return; sx=e.clientX; sy=e.clientY; lastX=sx; lastT=performance.now(); vel=0; basePos=pos; dragMoved=false; });
+stage.addEventListener('pointerdown',function(e){ if(e.target.closest('.arrow,.play,.dots,.si-access')) return; if(e.clientX<110 && e.clientY<110) return; sx=e.clientX; sy=e.clientY; lastX=sx; lastT=performance.now(); vel=0; basePos=pos; dragMoved=false; });
 window.addEventListener('pointermove',function(e){ if(sx==null) return; var dx=e.clientX-sx; if(!dragMoved && Math.abs(dx)>12 && Math.abs(dx)>Math.abs(e.clientY-sy)){dragMoved=true; if(anim){cancelAnimationFrame(anim);anim=null;}}
   if(dragMoved){ var now=performance.now(); vel=(e.clientX-lastX)/Math.max(1,now-lastT); lastX=e.clientX; lastT=now; pos=basePos-dx/(L.rx*0.8); target=pos; render(); setSel(Math.round(pos)); } });
 function endDrag(){ if(sx==null) return; sx=null; if(dragMoved){ var r=Math.round(pos - vel*0.35*1000/(L.rx*0.8)*0.25); var from=pos;
@@ -165,5 +166,6 @@ var sp=document.getElementById('sp');for(var i=0;i<22;i++){var e=document.create
 e.style.left=x+'%';e.style.top=y+'%';e.style.animationDelay=(Math.random()*3.2).toFixed(2)+'s';var k=(0.6+Math.random()*0.9).toFixed(2);e.style.width=e.style.height=(14*k)+'px';sp.appendChild(e);}
 })();
 </script>
+<script src="access/access.js"></script>
 </body>
 </html>
