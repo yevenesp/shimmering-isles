@@ -84,7 +84,8 @@ h1{display:inline-block;margin:0;font-weight:400;font-size:clamp(28px,5vw,54px);
 </div>
 <script>
 (function(){
-var GAMES=[{"slug": "diamond-rush", "name": "Diamond Rush"}, {"slug": "mermaid-gem-stack", "name": "Mermaid Gem Stack"}, {"slug": "whack-an-eel", "name": "Whack-an-Eel"}, {"slug": "rainbow-reef-dash", "name": "Rainbow Reef Dash"}, {"slug": "galaxy-glider", "name": "Galaxy Glider"}, {"slug": "snail-racer", "name": "Snail Racer"}, {"slug": "rainbow-beats", "name": "Rainbow Beats"}, {"slug": "art-studio", "name": "Mermaid Art Studio"}, {"slug": "slime-studio", "name": "Mermaid Slime Studio"}, {"slug": "save-pearl", "name": "Save Pearl!"}, {"slug": "flower-boutique", "name": "Mermaid Flower Shop"}, {"slug": "starfish-piano", "name": "Starfish Piano"}, {"slug": "handpan-studio", "name": "Magical Handpan Studio"}, {"slug": "toy-studio", "name": "Magical Toy Art Studio"}, {"slug": "magical-guitar-studio", "name": "Magical Guitar Studio"}];
+var GAMES=[{"slug": "diamond-rush", "name": "Diamond Rush"}, {"slug": "mermaid-gem-stack", "name": "Mermaid Gem Stack"}, {"slug": "whack-an-eel", "name": "Whack-an-Eel"}, {"slug": "rainbow-reef-dash", "name": "Rainbow Reef Dash"}, {"slug": "galaxy-glider", "name": "Galaxy Glider"}, {"slug": "snail-racer", "name": "Snail Racer"}, {"slug": "rainbow-beats", "name": "Rainbow Beats", "v": "2"}, {"slug": "art-studio", "name": "Mermaid Art Studio"}, {"slug": "slime-studio", "name": "Mermaid Slime Studio"}, {"slug": "save-pearl", "name": "Save Pearl!"}, {"slug": "flower-boutique", "name": "Mermaid Flower Shop"}, {"slug": "starfish-piano", "name": "Starfish Piano"}, {"slug": "handpan-studio", "name": "Magical Handpan Studio"}, {"slug": "toy-studio", "name": "Magical Toy Art Studio"}, {"slug": "magical-guitar-studio", "name": "Magical Guitar Studio"}];
+function gameUrl(g){return g.slug+'/'+(g.v?'?v='+g.v:'');}
 var N=GAMES.length, ring=document.getElementById('ring'), stage=document.getElementById('stage');
 var playBtn=document.getElementById('play'), dotsEl=document.getElementById('dots'), controls=document.getElementById('controls');
 var prevB=document.getElementById('prev'), nextB=document.getElementById('next');
@@ -92,7 +93,7 @@ var cards=[], dots=[];
 var sel=0; try{var s=sessionStorage.getItem('si.sel'); var k=GAMES.findIndex(function(g){return g.slug===s}); if(k>=0) sel=k;}catch(e){}
 var pos=sel, target=sel, anim=null, L={};
 GAMES.forEach(function(g,i){
-  var a=document.createElement('a'); a.className='card'; a.href=g.slug+'/'; a.setAttribute('aria-label',g.name); a.draggable=false;
+  var a=document.createElement('a'); a.className='card'; a.href=gameUrl(g); a.setAttribute('aria-label',g.name); a.draggable=false;
   a.innerHTML='<div class="frame"><img src="assets/thumbs/'+g.slug+'.jpg" alt="" decoding="async" draggable="false"></div><div class="pill"></div>';
   a.querySelector('.pill').textContent=g.name;
   a.addEventListener('click',function(e){e.preventDefault(); if(dragMoved) return; if(i===sel && !anim) openGame(); else spinTo(i);});
@@ -100,7 +101,7 @@ GAMES.forEach(function(g,i){
   var d=document.createElement('button'); d.setAttribute('aria-label',g.name); d.addEventListener('click',function(){spinTo(i)}); dotsEl.appendChild(d); dots.push(d);
 });
 function mod(a,n){return ((a%n)+n)%n}
-function openGame(){ try{sessionStorage.setItem('si.sel',GAMES[sel].slug)}catch(e){} if(window.SIAccess&&!SIAccess.consumePlay()) return; location.href=GAMES[sel].slug+'/'; }
+function openGame(){ try{sessionStorage.setItem('si.sel',GAMES[sel].slug)}catch(e){} if(window.SIAccess&&!SIAccess.consumePlay()) return; location.href=gameUrl(GAMES[sel]); }
 playBtn.addEventListener('click',function(e){e.preventDefault(); openGame();});
 function layout(){
   var W=stage.clientWidth, H=stage.clientHeight, port=H>W;
@@ -132,7 +133,7 @@ function render(){
     c.tabIndex=Math.abs(d)<0.5?0:-1;
   }
 }
-function setSel(i){ sel=mod(i,N); dots.forEach(function(d,k){d.classList.toggle('on',k===sel)}); playBtn.href=GAMES[sel].slug+'/'; playBtn.setAttribute('aria-label','Play '+GAMES[sel].name); try{sessionStorage.setItem('si.sel',GAMES[sel].slug)}catch(e){} }
+function setSel(i){ sel=mod(i,N); dots.forEach(function(d,k){d.classList.toggle('on',k===sel)}); playBtn.href=gameUrl(GAMES[sel]); playBtn.setAttribute('aria-label','Play '+GAMES[sel].name); try{sessionStorage.setItem('si.sel',GAMES[sel].slug)}catch(e){} }
 function spin(delta){ spinTo(null,delta); }
 function spinTo(i,delta){
   if(i!=null){ var d=i-mod(target,N); d=d-N*Math.round(d/N); delta=d; }
